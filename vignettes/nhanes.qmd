@@ -7,6 +7,7 @@ editor: visual
 
 ```{r}
 #| echo: FALSE
+#| warning: FALSE
 # Setup
 library(NHANES)
 library(knitr)

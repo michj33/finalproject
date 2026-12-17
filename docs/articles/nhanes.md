@@ -1,13 +1,5 @@
 # NHANES Dataset: Is short sleep duration associated with depressive symptoms among US adults?
 
-``` r
-
-# Setup
-library(NHANES)
-library(knitr)
-library(tidyverse)
-```
-
     ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
     ✔ dplyr     1.2.1     ✔ readr     2.2.0
     ✔ forcats   1.0.1     ✔ stringr   1.6.0
@@ -18,14 +10,8 @@ library(tidyverse)
     ✖ dplyr::filter() masks stats::filter()
     ✖ dplyr::lag()    masks stats::lag()
     ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-``` r
-
-library(gtsummary)
-library(VGAM)
-```
-
     Loading required package: stats4
+
     Loading required package: splines
 
 ## Introduction
