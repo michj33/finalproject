@@ -70,24 +70,7 @@
 
 
 
-    <div class="cell">
-<div class="cell-output cell-output-stderr">
-<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-✔ dplyr     1.2.1     ✔ readr     2.2.0
-✔ forcats   1.0.1     ✔ stringr   1.6.0
-✔ ggplot2   4.0.4     ✔ tibble    3.3.1
-✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-✔ purrr     1.2.2
-── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-✖ dplyr::filter() masks stats::filter()
-✖ dplyr::lag()    masks stats::lag()
-ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors
-Loading required package: stats4
-
-Loading required package: splines</code></pre>
-</div>
-</div>
-<section class="section level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+    <section class="section level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
 <section class="level2"><h3 id="objectives">Objectives<a class="anchor" aria-label="anchor" href="#objectives"></a>
 </h3>
@@ -100,7 +83,7 @@ Loading required package: splines</code></pre>
 <section class="level2"><h3 id="variable-preparation">Variable preparation<a class="anchor" aria-label="anchor" href="#variable-preparation"></a>
 </h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu">NHANES</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/NHANES/man/NHANES.html" class="external-link">NHANES</a></span></span>
 <span></span>
 <span><span class="va">prep</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
@@ -197,7 +180,7 @@ tibble(
 </tbody>
 </table>
 </div>
-<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span>, <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">.</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu">everything</span><span class="op">(</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"variable"</span>, values_to <span class="op">=</span> <span class="st">"n_missing"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -289,7 +272,7 @@ tibble(
 <p>:::</p>
 <p>Complete-case regression is unbiased if missingness depends on the covariates in the model but not on the outcome after conditioning on them (a form of MAR), so MCAR is not required. This assumption cannot be tested directly. I can check whether missingness is related to observed characteristics, which rules out MCAR but not MNAR.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">dat</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>incomplete <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="va">primary_vars</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dat</span> <span class="op">|&gt;</span></span>
@@ -299,23 +282,23 @@ tibble(
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Adults with complete vs. incomplete data on the primary variables"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="qtwhdxsxym" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#qtwhdxsxym table {
+<div id="ihxpzmfnbj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ihxpzmfnbj table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#qtwhdxsxym thead, #qtwhdxsxym tbody, #qtwhdxsxym tfoot, #qtwhdxsxym tr, #qtwhdxsxym td, #qtwhdxsxym th {
+#ihxpzmfnbj thead, #ihxpzmfnbj tbody, #ihxpzmfnbj tfoot, #ihxpzmfnbj tr, #ihxpzmfnbj td, #ihxpzmfnbj th {
   border-style: none;
 }
 
-#qtwhdxsxym p {
+#ihxpzmfnbj p {
   margin: 0;
   padding: 0;
 }
 
-#qtwhdxsxym .gt_table {
+#ihxpzmfnbj .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -341,12 +324,12 @@ tibble(
   border-left-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_caption {
+#ihxpzmfnbj .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#qtwhdxsxym .gt_title {
+#ihxpzmfnbj .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -358,7 +341,7 @@ tibble(
   border-bottom-width: 0;
 }
 
-#qtwhdxsxym .gt_subtitle {
+#ihxpzmfnbj .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -370,7 +353,7 @@ tibble(
   border-top-width: 0;
 }
 
-#qtwhdxsxym .gt_heading {
+#ihxpzmfnbj .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -382,13 +365,13 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_bottom_border {
+#ihxpzmfnbj .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_col_headings {
+#ihxpzmfnbj .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -403,7 +386,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_col_heading {
+#ihxpzmfnbj .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -423,7 +406,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#qtwhdxsxym .gt_column_spanner_outer {
+#ihxpzmfnbj .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -435,15 +418,15 @@ tibble(
   padding-right: 4px;
 }
 
-#qtwhdxsxym .gt_column_spanner_outer:first-child {
+#ihxpzmfnbj .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#qtwhdxsxym .gt_column_spanner_outer:last-child {
+#ihxpzmfnbj .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#qtwhdxsxym .gt_column_spanner {
+#ihxpzmfnbj .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -455,11 +438,11 @@ tibble(
   width: 100%;
 }
 
-#qtwhdxsxym .gt_spanner_row {
+#ihxpzmfnbj .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#qtwhdxsxym .gt_group_heading {
+#ihxpzmfnbj .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -485,7 +468,7 @@ tibble(
   text-align: left;
 }
 
-#qtwhdxsxym .gt_empty_group_heading {
+#ihxpzmfnbj .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -500,15 +483,15 @@ tibble(
   vertical-align: middle;
 }
 
-#qtwhdxsxym .gt_from_md > :first-child {
+#ihxpzmfnbj .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#qtwhdxsxym .gt_from_md > :last-child {
+#ihxpzmfnbj .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#qtwhdxsxym .gt_row {
+#ihxpzmfnbj .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -527,7 +510,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#qtwhdxsxym .gt_stub {
+#ihxpzmfnbj .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -540,7 +523,7 @@ tibble(
   padding-right: 5px;
 }
 
-#qtwhdxsxym .gt_stub_row_group {
+#ihxpzmfnbj .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -554,15 +537,15 @@ tibble(
   vertical-align: top;
 }
 
-#qtwhdxsxym .gt_row_group_first td {
+#ihxpzmfnbj .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#qtwhdxsxym .gt_row_group_first th {
+#ihxpzmfnbj .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#qtwhdxsxym .gt_summary_row {
+#ihxpzmfnbj .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -572,16 +555,16 @@ tibble(
   padding-right: 5px;
 }
 
-#qtwhdxsxym .gt_first_summary_row {
+#ihxpzmfnbj .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_first_summary_row.thick {
+#ihxpzmfnbj .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#qtwhdxsxym .gt_last_summary_row {
+#ihxpzmfnbj .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -591,7 +574,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_grand_summary_row {
+#ihxpzmfnbj .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -601,7 +584,7 @@ tibble(
   padding-right: 5px;
 }
 
-#qtwhdxsxym .gt_first_grand_summary_row {
+#ihxpzmfnbj .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -611,7 +594,7 @@ tibble(
   border-top-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_last_grand_summary_row_top {
+#ihxpzmfnbj .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -621,11 +604,11 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_striped {
+#ihxpzmfnbj .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#qtwhdxsxym .gt_table_body {
+#ihxpzmfnbj .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -634,7 +617,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_footnotes {
+#ihxpzmfnbj .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -648,7 +631,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_footnote {
+#ihxpzmfnbj .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -657,7 +640,7 @@ tibble(
   padding-right: 5px;
 }
 
-#qtwhdxsxym .gt_sourcenotes {
+#ihxpzmfnbj .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -671,7 +654,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#qtwhdxsxym .gt_sourcenote {
+#ihxpzmfnbj .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -679,72 +662,72 @@ tibble(
   padding-right: 5px;
 }
 
-#qtwhdxsxym .gt_left {
+#ihxpzmfnbj .gt_left {
   text-align: left;
 }
 
-#qtwhdxsxym .gt_center {
+#ihxpzmfnbj .gt_center {
   text-align: center;
 }
 
-#qtwhdxsxym .gt_right {
+#ihxpzmfnbj .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#qtwhdxsxym .gt_font_normal {
+#ihxpzmfnbj .gt_font_normal {
   font-weight: normal;
 }
 
-#qtwhdxsxym .gt_font_bold {
+#ihxpzmfnbj .gt_font_bold {
   font-weight: bold;
 }
 
-#qtwhdxsxym .gt_font_italic {
+#ihxpzmfnbj .gt_font_italic {
   font-style: italic;
 }
 
-#qtwhdxsxym .gt_super {
+#ihxpzmfnbj .gt_super {
   font-size: 65%;
 }
 
-#qtwhdxsxym .gt_footnote_marks {
+#ihxpzmfnbj .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#qtwhdxsxym .gt_asterisk {
+#ihxpzmfnbj .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#qtwhdxsxym .gt_indent_1 {
+#ihxpzmfnbj .gt_indent_1 {
   text-indent: 5px;
 }
 
-#qtwhdxsxym .gt_indent_2 {
+#ihxpzmfnbj .gt_indent_2 {
   text-indent: 10px;
 }
 
-#qtwhdxsxym .gt_indent_3 {
+#ihxpzmfnbj .gt_indent_3 {
   text-indent: 15px;
 }
 
-#qtwhdxsxym .gt_indent_4 {
+#ihxpzmfnbj .gt_indent_4 {
   text-indent: 20px;
 }
 
-#qtwhdxsxym .gt_indent_5 {
+#ihxpzmfnbj .gt_indent_5 {
   text-indent: 25px;
 }
 
-#qtwhdxsxym .katex-display {
+#ihxpzmfnbj .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#qtwhdxsxym div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ihxpzmfnbj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -861,7 +844,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
 <p>If these groups differ (they very likely do, because the oldest and youngest adults are under-represented in the complete cases), MCAR is implausible and the complete-case estimate rests on MAR given the covariates.</p>
 <p>To visualize the data better, I created a table 1. This can help us with better intuition when we build our regression model.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">&lt;-</span> <span class="va">dat</span> <span class="op">|&gt;</span> <span class="fu">drop_na</span><span class="op">(</span><span class="fu">all_of</span><span class="op">(</span><span class="va">primary_vars</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">cc</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">select</span><span class="op">(</span><span class="va">dep</span>, <span class="va">sleep</span>, <span class="va">sleep_cat</span>, <span class="va">age</span>, <span class="va">sex</span>, <span class="va">race</span>, <span class="va">educ</span>, <span class="va">income10k</span>, <span class="va">physact</span>, <span class="va">smoke</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -878,23 +861,23 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Table 1. Characteristics by days depressed in past 2 weeks"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="oxofurixna" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#oxofurixna table {
+<div id="exaybleigc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#exaybleigc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#oxofurixna thead, #oxofurixna tbody, #oxofurixna tfoot, #oxofurixna tr, #oxofurixna td, #oxofurixna th {
+#exaybleigc thead, #exaybleigc tbody, #exaybleigc tfoot, #exaybleigc tr, #exaybleigc td, #exaybleigc th {
   border-style: none;
 }
 
-#oxofurixna p {
+#exaybleigc p {
   margin: 0;
   padding: 0;
 }
 
-#oxofurixna .gt_table {
+#exaybleigc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -920,12 +903,12 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-left-color: #D3D3D3;
 }
 
-#oxofurixna .gt_caption {
+#exaybleigc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#oxofurixna .gt_title {
+#exaybleigc .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -937,7 +920,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-width: 0;
 }
 
-#oxofurixna .gt_subtitle {
+#exaybleigc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -949,7 +932,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-width: 0;
 }
 
-#oxofurixna .gt_heading {
+#exaybleigc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -961,13 +944,13 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#oxofurixna .gt_bottom_border {
+#exaybleigc .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#oxofurixna .gt_col_headings {
+#exaybleigc .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -982,7 +965,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#oxofurixna .gt_col_heading {
+#exaybleigc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1002,7 +985,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#oxofurixna .gt_column_spanner_outer {
+#exaybleigc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1014,15 +997,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 4px;
 }
 
-#oxofurixna .gt_column_spanner_outer:first-child {
+#exaybleigc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#oxofurixna .gt_column_spanner_outer:last-child {
+#exaybleigc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#oxofurixna .gt_column_spanner {
+#exaybleigc .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1034,11 +1017,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   width: 100%;
 }
 
-#oxofurixna .gt_spanner_row {
+#exaybleigc .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#oxofurixna .gt_group_heading {
+#exaybleigc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1064,7 +1047,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   text-align: left;
 }
 
-#oxofurixna .gt_empty_group_heading {
+#exaybleigc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1079,15 +1062,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: middle;
 }
 
-#oxofurixna .gt_from_md > :first-child {
+#exaybleigc .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#oxofurixna .gt_from_md > :last-child {
+#exaybleigc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#oxofurixna .gt_row {
+#exaybleigc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1106,7 +1089,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#oxofurixna .gt_stub {
+#exaybleigc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1119,7 +1102,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#oxofurixna .gt_stub_row_group {
+#exaybleigc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1133,15 +1116,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: top;
 }
 
-#oxofurixna .gt_row_group_first td {
+#exaybleigc .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#oxofurixna .gt_row_group_first th {
+#exaybleigc .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#oxofurixna .gt_summary_row {
+#exaybleigc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1151,16 +1134,16 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#oxofurixna .gt_first_summary_row {
+#exaybleigc .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#oxofurixna .gt_first_summary_row.thick {
+#exaybleigc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#oxofurixna .gt_last_summary_row {
+#exaybleigc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1170,7 +1153,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#oxofurixna .gt_grand_summary_row {
+#exaybleigc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1180,7 +1163,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#oxofurixna .gt_first_grand_summary_row {
+#exaybleigc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1190,7 +1173,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-color: #D3D3D3;
 }
 
-#oxofurixna .gt_last_grand_summary_row_top {
+#exaybleigc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1200,11 +1183,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#oxofurixna .gt_striped {
+#exaybleigc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#oxofurixna .gt_table_body {
+#exaybleigc .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1213,7 +1196,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#oxofurixna .gt_footnotes {
+#exaybleigc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1227,7 +1210,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#oxofurixna .gt_footnote {
+#exaybleigc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1236,7 +1219,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#oxofurixna .gt_sourcenotes {
+#exaybleigc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1250,7 +1233,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#oxofurixna .gt_sourcenote {
+#exaybleigc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1258,72 +1241,72 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#oxofurixna .gt_left {
+#exaybleigc .gt_left {
   text-align: left;
 }
 
-#oxofurixna .gt_center {
+#exaybleigc .gt_center {
   text-align: center;
 }
 
-#oxofurixna .gt_right {
+#exaybleigc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#oxofurixna .gt_font_normal {
+#exaybleigc .gt_font_normal {
   font-weight: normal;
 }
 
-#oxofurixna .gt_font_bold {
+#exaybleigc .gt_font_bold {
   font-weight: bold;
 }
 
-#oxofurixna .gt_font_italic {
+#exaybleigc .gt_font_italic {
   font-style: italic;
 }
 
-#oxofurixna .gt_super {
+#exaybleigc .gt_super {
   font-size: 65%;
 }
 
-#oxofurixna .gt_footnote_marks {
+#exaybleigc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#oxofurixna .gt_asterisk {
+#exaybleigc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#oxofurixna .gt_indent_1 {
+#exaybleigc .gt_indent_1 {
   text-indent: 5px;
 }
 
-#oxofurixna .gt_indent_2 {
+#exaybleigc .gt_indent_2 {
   text-indent: 10px;
 }
 
-#oxofurixna .gt_indent_3 {
+#exaybleigc .gt_indent_3 {
   text-indent: 15px;
 }
 
-#oxofurixna .gt_indent_4 {
+#exaybleigc .gt_indent_4 {
   text-indent: 20px;
 }
 
-#oxofurixna .gt_indent_5 {
+#exaybleigc .gt_indent_5 {
   text-indent: 25px;
 }
 
-#oxofurixna .katex-display {
+#exaybleigc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#oxofurixna div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#exaybleigc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1577,7 +1560,7 @@ N = 359<span class="gt_footnote_marks" style="white-space:nowrap;font-style:ital
 </div>
 <p>I can also look more closely at the sleep outcome for a better idea when modeling.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>n <span class="op">=</span> <span class="fu">n</span><span class="op">(</span><span class="op">)</span>, mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">)</span>, min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">)</span>,</span>
 <span>            q1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">sleep</span>, <span class="fl">.25</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">sleep</span><span class="op">)</span>, q3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile</a></span><span class="op">(</span><span class="va">sleep</span>, <span class="fl">.75</span><span class="op">)</span>,</span>
@@ -1608,7 +1591,7 @@ N = 359<span class="gt_footnote_marks" style="white-space:nowrap;font-style:ital
 </tr></tbody>
 </table>
 </div>
-<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">|&gt;</span> <span class="fu">count</span><span class="op">(</span><span class="va">dep</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>pct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="va">n</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">kable</span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Outcome distribution"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -1641,7 +1624,7 @@ N = 359<span class="gt_footnote_marks" style="white-space:nowrap;font-style:ital
 </div>
 <p>I also created some graphs to visualize these differences.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">p1</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span><span class="va">cc</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">sleep</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1683,7 +1666,7 @@ Figure 1: Distribution of sleep duration, and the crude association between sle
 </div>
 <p>Looking at the graphs, the sleep distribution is concentrated as expected, near 6-8 hours per night. However, there are a few data points that seem like they could be outliers, such as near the tails of 12.5 hours and 2 hours. Also breaking down the outcome by sleep category, this could give us an idea of which how many days depressed is associated with a certain sleep hour category.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>income_q <span class="op">=</span> <span class="fu">ntile</span><span class="op">(</span><span class="va">income10k</span>, <span class="fl">4</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Q1 (lowest)"</span>, <span class="st">"Q2"</span>, <span class="st">"Q3"</span>, <span class="st">"Q4"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sex</span>, <span class="va">race</span>, <span class="va">educ</span>, <span class="va">physact</span>, <span class="va">smoke</span>, <span class="va">income_q</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"var"</span>, values_to <span class="op">=</span> <span class="st">"level"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -1723,7 +1706,7 @@ Figure 2: Sleep duration by candidate confounders.
 \end{aligned}
 </annotation></semantics></math> Model selection was performed using a backward stepwise approach using AIC. The initial model included all main effects plus any interaction term between sleep duration and each covariate. Interactions were then removed when their removal resulted in a lower AIC. The final model was selected because it had the lowest AIC relative to the initial full model.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode cell-code" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">vglm</span><span class="op">(</span></span>
 <span>  <span class="va">dep</span> <span class="op">~</span> <span class="va">sleep</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">race</span> <span class="op">+</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">income10k</span> <span class="op">+</span></span>
 <span>    <span class="va">physact</span> <span class="op">+</span> <span class="va">smoke</span> <span class="op">+</span></span>
