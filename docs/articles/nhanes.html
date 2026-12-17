@@ -39,6 +39,7 @@
     <li><a class="dropdown-item" href="../articles/nhanes.html">NHANES Dataset: Is short sleep duration associated with depressive symptoms among US adults?</a></li>
     <li><a class="dropdown-item" href="../articles/proposal.html">Project Proposal</a></li>
     <li><a class="dropdown-item" href="../articles/stubs.html">Stubs for BST260 projects, 2026</a></li>
+    <li><a class="dropdown-item" href="../articles/waterborne.html">Waterborne data: Is there an association between the water exposure and the number of illnesses reported in a waterborne disease outbreak?</a></li>
   </ul>
 </li>
       </ul>
@@ -75,7 +76,7 @@
 <section class="level2"><h3 id="objectives">Objectives<a class="anchor" aria-label="anchor" href="#objectives"></a>
 </h3>
 <p>The main objective is to answer the research question: is short sleep duration associated with depressive symptoms among US adults?</p>
-<p>We can set a few objectives for this analysis: first, our primary objective is to estimate the association between self-reported sleep duration (our exposure) and the number of days in a depressed mood in the last 2 weeks, among US adults 18 years or older. Secondary objectives can include seeing what kind of relationship this is, if there is one. For example, it could be linear on the log-odds scale or nonlinear. In the literature, there is prior work done that reports there is a non-linear response, with both short and long sleep linked to depressive symptoms <span class="citation" data-cites="owususleep">[@owususleep]</span>. Another secondary objective could be looking and deciding what covariates act as confounders.</p>
+<p>We can set a few objectives for this analysis: first, our primary objective is to estimate the association between self-reported sleep duration (our exposure) and the number of days in a depressed mood in the last 2 weeks, among US adults 18 years or older. Secondary objectives can include seeing what kind of relationship this is, if there is one. For example, it could be linear on the log-odds scale or nonlinear. In the literature, there is prior work done that reports there is a non-linear response, with both short and long sleep linked to depressive symptoms <span class="citation" data-cites="owususleep">(<a href="#ref-owususleep" role="doc-biblioref">Owusu et al. 2026</a>)</span>. Another secondary objective could be looking and deciding what covariates act as confounders.</p>
 </section></section><section class="section level2"><h2 id="data-provenance">Data Provenance<a class="anchor" aria-label="anchor" href="#data-provenance"></a>
 </h2>
 <p>The NHANES data come from the NHANES survey that uses survey data from 2009-2010 and 2011-2012. The unit of analysis is the individual participant and we will restrict the age to greater than or equal to 18 years old. Our main exposure is the variable “SleepHrsNight”, which is a self reported usual hours of sleep on weeknights, ranging from 2 to 12 hours. The outcome variable is “Depressed”, which is the self-reported number of days in the past 2 weeks that an individual was feeling depressed. It is a categorical variable, in which “none” is 0 days, “several” is between 1 and 7 days, and “most” is considered greater than 8 days.</p>
@@ -282,23 +283,23 @@ tibble(
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Adults with complete vs. incomplete data on the primary variables"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="dpgolyndvq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#dpgolyndvq table {
+<div id="dsscxcxyns" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#dsscxcxyns table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#dpgolyndvq thead, #dpgolyndvq tbody, #dpgolyndvq tfoot, #dpgolyndvq tr, #dpgolyndvq td, #dpgolyndvq th {
+#dsscxcxyns thead, #dsscxcxyns tbody, #dsscxcxyns tfoot, #dsscxcxyns tr, #dsscxcxyns td, #dsscxcxyns th {
   border-style: none;
 }
 
-#dpgolyndvq p {
+#dsscxcxyns p {
   margin: 0;
   padding: 0;
 }
 
-#dpgolyndvq .gt_table {
+#dsscxcxyns .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -324,12 +325,12 @@ tibble(
   border-left-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_caption {
+#dsscxcxyns .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#dpgolyndvq .gt_title {
+#dsscxcxyns .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -341,7 +342,7 @@ tibble(
   border-bottom-width: 0;
 }
 
-#dpgolyndvq .gt_subtitle {
+#dsscxcxyns .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -353,7 +354,7 @@ tibble(
   border-top-width: 0;
 }
 
-#dpgolyndvq .gt_heading {
+#dsscxcxyns .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -365,13 +366,13 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_bottom_border {
+#dsscxcxyns .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_col_headings {
+#dsscxcxyns .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -386,7 +387,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_col_heading {
+#dsscxcxyns .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -406,7 +407,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#dpgolyndvq .gt_column_spanner_outer {
+#dsscxcxyns .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -418,15 +419,15 @@ tibble(
   padding-right: 4px;
 }
 
-#dpgolyndvq .gt_column_spanner_outer:first-child {
+#dsscxcxyns .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#dpgolyndvq .gt_column_spanner_outer:last-child {
+#dsscxcxyns .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#dpgolyndvq .gt_column_spanner {
+#dsscxcxyns .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -438,11 +439,11 @@ tibble(
   width: 100%;
 }
 
-#dpgolyndvq .gt_spanner_row {
+#dsscxcxyns .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#dpgolyndvq .gt_group_heading {
+#dsscxcxyns .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -468,7 +469,7 @@ tibble(
   text-align: left;
 }
 
-#dpgolyndvq .gt_empty_group_heading {
+#dsscxcxyns .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -483,15 +484,15 @@ tibble(
   vertical-align: middle;
 }
 
-#dpgolyndvq .gt_from_md > :first-child {
+#dsscxcxyns .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#dpgolyndvq .gt_from_md > :last-child {
+#dsscxcxyns .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#dpgolyndvq .gt_row {
+#dsscxcxyns .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -510,7 +511,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#dpgolyndvq .gt_stub {
+#dsscxcxyns .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -523,7 +524,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dpgolyndvq .gt_stub_row_group {
+#dsscxcxyns .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -537,15 +538,15 @@ tibble(
   vertical-align: top;
 }
 
-#dpgolyndvq .gt_row_group_first td {
+#dsscxcxyns .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#dpgolyndvq .gt_row_group_first th {
+#dsscxcxyns .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#dpgolyndvq .gt_summary_row {
+#dsscxcxyns .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -555,16 +556,16 @@ tibble(
   padding-right: 5px;
 }
 
-#dpgolyndvq .gt_first_summary_row {
+#dsscxcxyns .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_first_summary_row.thick {
+#dsscxcxyns .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#dpgolyndvq .gt_last_summary_row {
+#dsscxcxyns .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -574,7 +575,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_grand_summary_row {
+#dsscxcxyns .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -584,7 +585,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dpgolyndvq .gt_first_grand_summary_row {
+#dsscxcxyns .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -594,7 +595,7 @@ tibble(
   border-top-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_last_grand_summary_row_top {
+#dsscxcxyns .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -604,11 +605,11 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_striped {
+#dsscxcxyns .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#dpgolyndvq .gt_table_body {
+#dsscxcxyns .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -617,7 +618,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_footnotes {
+#dsscxcxyns .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -631,7 +632,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_footnote {
+#dsscxcxyns .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -640,7 +641,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dpgolyndvq .gt_sourcenotes {
+#dsscxcxyns .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -654,7 +655,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dpgolyndvq .gt_sourcenote {
+#dsscxcxyns .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -662,72 +663,72 @@ tibble(
   padding-right: 5px;
 }
 
-#dpgolyndvq .gt_left {
+#dsscxcxyns .gt_left {
   text-align: left;
 }
 
-#dpgolyndvq .gt_center {
+#dsscxcxyns .gt_center {
   text-align: center;
 }
 
-#dpgolyndvq .gt_right {
+#dsscxcxyns .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#dpgolyndvq .gt_font_normal {
+#dsscxcxyns .gt_font_normal {
   font-weight: normal;
 }
 
-#dpgolyndvq .gt_font_bold {
+#dsscxcxyns .gt_font_bold {
   font-weight: bold;
 }
 
-#dpgolyndvq .gt_font_italic {
+#dsscxcxyns .gt_font_italic {
   font-style: italic;
 }
 
-#dpgolyndvq .gt_super {
+#dsscxcxyns .gt_super {
   font-size: 65%;
 }
 
-#dpgolyndvq .gt_footnote_marks {
+#dsscxcxyns .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#dpgolyndvq .gt_asterisk {
+#dsscxcxyns .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#dpgolyndvq .gt_indent_1 {
+#dsscxcxyns .gt_indent_1 {
   text-indent: 5px;
 }
 
-#dpgolyndvq .gt_indent_2 {
+#dsscxcxyns .gt_indent_2 {
   text-indent: 10px;
 }
 
-#dpgolyndvq .gt_indent_3 {
+#dsscxcxyns .gt_indent_3 {
   text-indent: 15px;
 }
 
-#dpgolyndvq .gt_indent_4 {
+#dsscxcxyns .gt_indent_4 {
   text-indent: 20px;
 }
 
-#dpgolyndvq .gt_indent_5 {
+#dsscxcxyns .gt_indent_5 {
   text-indent: 25px;
 }
 
-#dpgolyndvq .katex-display {
+#dsscxcxyns .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#dpgolyndvq div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#dsscxcxyns div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -861,23 +862,23 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Table 1. Characteristics by days depressed in past 2 weeks"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="hflnqtcvcu" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#hflnqtcvcu table {
+<div id="skhvhvoslc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#skhvhvoslc table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#hflnqtcvcu thead, #hflnqtcvcu tbody, #hflnqtcvcu tfoot, #hflnqtcvcu tr, #hflnqtcvcu td, #hflnqtcvcu th {
+#skhvhvoslc thead, #skhvhvoslc tbody, #skhvhvoslc tfoot, #skhvhvoslc tr, #skhvhvoslc td, #skhvhvoslc th {
   border-style: none;
 }
 
-#hflnqtcvcu p {
+#skhvhvoslc p {
   margin: 0;
   padding: 0;
 }
 
-#hflnqtcvcu .gt_table {
+#skhvhvoslc .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -903,12 +904,12 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-left-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_caption {
+#skhvhvoslc .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#hflnqtcvcu .gt_title {
+#skhvhvoslc .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -920,7 +921,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-width: 0;
 }
 
-#hflnqtcvcu .gt_subtitle {
+#skhvhvoslc .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -932,7 +933,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-width: 0;
 }
 
-#hflnqtcvcu .gt_heading {
+#skhvhvoslc .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -944,13 +945,13 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_bottom_border {
+#skhvhvoslc .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_col_headings {
+#skhvhvoslc .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -965,7 +966,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_col_heading {
+#skhvhvoslc .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -985,7 +986,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#hflnqtcvcu .gt_column_spanner_outer {
+#skhvhvoslc .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -997,15 +998,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 4px;
 }
 
-#hflnqtcvcu .gt_column_spanner_outer:first-child {
+#skhvhvoslc .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#hflnqtcvcu .gt_column_spanner_outer:last-child {
+#skhvhvoslc .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#hflnqtcvcu .gt_column_spanner {
+#skhvhvoslc .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1017,11 +1018,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   width: 100%;
 }
 
-#hflnqtcvcu .gt_spanner_row {
+#skhvhvoslc .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#hflnqtcvcu .gt_group_heading {
+#skhvhvoslc .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1047,7 +1048,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   text-align: left;
 }
 
-#hflnqtcvcu .gt_empty_group_heading {
+#skhvhvoslc .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1062,15 +1063,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: middle;
 }
 
-#hflnqtcvcu .gt_from_md > :first-child {
+#skhvhvoslc .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#hflnqtcvcu .gt_from_md > :last-child {
+#skhvhvoslc .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#hflnqtcvcu .gt_row {
+#skhvhvoslc .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1089,7 +1090,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#hflnqtcvcu .gt_stub {
+#skhvhvoslc .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1102,7 +1103,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#hflnqtcvcu .gt_stub_row_group {
+#skhvhvoslc .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1116,15 +1117,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: top;
 }
 
-#hflnqtcvcu .gt_row_group_first td {
+#skhvhvoslc .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#hflnqtcvcu .gt_row_group_first th {
+#skhvhvoslc .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#hflnqtcvcu .gt_summary_row {
+#skhvhvoslc .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1134,16 +1135,16 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#hflnqtcvcu .gt_first_summary_row {
+#skhvhvoslc .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_first_summary_row.thick {
+#skhvhvoslc .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#hflnqtcvcu .gt_last_summary_row {
+#skhvhvoslc .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1153,7 +1154,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_grand_summary_row {
+#skhvhvoslc .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1163,7 +1164,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#hflnqtcvcu .gt_first_grand_summary_row {
+#skhvhvoslc .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1173,7 +1174,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_last_grand_summary_row_top {
+#skhvhvoslc .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1183,11 +1184,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_striped {
+#skhvhvoslc .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#hflnqtcvcu .gt_table_body {
+#skhvhvoslc .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1196,7 +1197,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_footnotes {
+#skhvhvoslc .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1210,7 +1211,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_footnote {
+#skhvhvoslc .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1219,7 +1220,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#hflnqtcvcu .gt_sourcenotes {
+#skhvhvoslc .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1233,7 +1234,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#hflnqtcvcu .gt_sourcenote {
+#skhvhvoslc .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1241,72 +1242,72 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#hflnqtcvcu .gt_left {
+#skhvhvoslc .gt_left {
   text-align: left;
 }
 
-#hflnqtcvcu .gt_center {
+#skhvhvoslc .gt_center {
   text-align: center;
 }
 
-#hflnqtcvcu .gt_right {
+#skhvhvoslc .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#hflnqtcvcu .gt_font_normal {
+#skhvhvoslc .gt_font_normal {
   font-weight: normal;
 }
 
-#hflnqtcvcu .gt_font_bold {
+#skhvhvoslc .gt_font_bold {
   font-weight: bold;
 }
 
-#hflnqtcvcu .gt_font_italic {
+#skhvhvoslc .gt_font_italic {
   font-style: italic;
 }
 
-#hflnqtcvcu .gt_super {
+#skhvhvoslc .gt_super {
   font-size: 65%;
 }
 
-#hflnqtcvcu .gt_footnote_marks {
+#skhvhvoslc .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#hflnqtcvcu .gt_asterisk {
+#skhvhvoslc .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#hflnqtcvcu .gt_indent_1 {
+#skhvhvoslc .gt_indent_1 {
   text-indent: 5px;
 }
 
-#hflnqtcvcu .gt_indent_2 {
+#skhvhvoslc .gt_indent_2 {
   text-indent: 10px;
 }
 
-#hflnqtcvcu .gt_indent_3 {
+#skhvhvoslc .gt_indent_3 {
   text-indent: 15px;
 }
 
-#hflnqtcvcu .gt_indent_4 {
+#skhvhvoslc .gt_indent_4 {
   text-indent: 20px;
 }
 
-#hflnqtcvcu .gt_indent_5 {
+#skhvhvoslc .gt_indent_5 {
   text-indent: 25px;
 }
 
-#hflnqtcvcu .katex-display {
+#skhvhvoslc .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#hflnqtcvcu div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#skhvhvoslc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1788,6 +1789,11 @@ Exponentiated coefficients:
 <p>Despite the limitations, this study has many strengths important to the public health field. First, it uses nationally sourced data, which uses standardized interviews and exams. This can support a broad generalization of results to US adults, as the study sample is likely unbiased. It is also a fairly large sample, which gives precise estimates for the main association that I wanted to study.</p>
 <p>The ordinal model also gives us power to draw important conclusions, as treating days of depressed mood in an ordered category keeps more information, rather than just collapsing it into a binary yes or no variable. Potential confounders were also looked at separately from this analysis using both classical and operational definitions to ensure the model’s validity.</p>
 <p>Insufficient sleep and depression are both common and costly public health issues. Understanding whether or how closely they are linked across the adult population in the US can provide public health programs with more information on strategies and information for prevention efforts.</p>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-owususleep" class="csl-entry" role="listitem">
+Owusu, Sharon E., Osman A. Iddrisu, Gibson Anugwom, and Henry Onyeaka. 2026. <span>“Association Between Sleep Duration and Depressive Symptoms Among <span>U.S.</span> Adults: A Cross-Sectional Analysis of <span class="nocase">National Health and Nutrition Examination Survey</span> 2021–2023.”</span> <em>Cureus</em> 18 (8): e114486. <a href="https://doi.org/10.7759/cureus.114486" class="external-link">https://doi.org/10.7759/cureus.114486</a>.
+</div>
+</div>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

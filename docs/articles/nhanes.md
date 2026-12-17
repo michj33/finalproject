@@ -15,8 +15,9 @@ objectives can include seeing what kind of relationship this is, if
 there is one. For example, it could be linear on the log-odds scale or
 nonlinear. In the literature, there is prior work done that reports
 there is a non-linear response, with both short and long sleep linked to
-depressive symptoms \[@owususleep\]. Another secondary objective could
-be looking and deciding what covariates act as confounders.
+depressive symptoms ([Owusu et al. 2026](#ref-owususleep)). Another
+secondary objective could be looking and deciding what covariates act as
+confounders.
 
 ## Data Provenance
 
@@ -469,3 +470,9 @@ health issues. Understanding whether or how closely they are linked
 across the adult population in the US can provide public health programs
 with more information on strategies and information for prevention
 efforts.
+
+Owusu, Sharon E., Osman A. Iddrisu, Gibson Anugwom, and Henry Onyeaka.
+2026. “Association Between Sleep Duration and Depressive Symptoms Among
+U.S. Adults: A Cross-Sectional Analysis of National Health and Nutrition
+Examination Survey 2021–2023.” *Cureus* 18 (8): e114486.
+<https://doi.org/10.7759/cureus.114486>.
