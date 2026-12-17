@@ -3,6 +3,7 @@ title: "NHANES Dataset: Is short sleep duration associated with depressive sympt
 author: "Michelle Ji"
 format: html
 editor: visual
+bibliography: refs.bib
 ---
 
 ```{r}
