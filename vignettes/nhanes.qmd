@@ -32,19 +32,21 @@ Before any data exploration, potential confounders could be age, gender, educati
 
 ```{r}
 #| label: prep
+raw <- NHANES::NHANES
+
 prep <- function(d) {
   d |>
     filter(Age >= 18) |>
     transmute(
       ID,
-      age   = Age,                          # top-coded at 80 in public NHANES
+      age   = Age,
       sex   = Gender,
       race  = Race1,
-      educ  = Education,                    # only asked of age >= 20 (NA for 18-19)
-      income10k = HHIncomeMid / 10000,      # household income midpoint, $10k units
+      educ  = Education,
+      income10k = HHIncomeMid / 10000,
       physact   = PhysActive,
-      physdays  = if_else(physact == "No", 0, as.numeric(PhysActiveDays)),  # structurally NA if inactive -> 0
-      smoke = Smoke100,                     # smoked >= 100 cigarettes in lifetime
+      physdays  = if_else(physact == "No", 0, as.numeric(PhysActiveDays)),
+      smoke = Smoke100,
       tv    = TVHrsDay,
       sleep = SleepHrsNight,
       dep_raw = Depressed,
@@ -57,13 +59,14 @@ prep <- function(d) {
       any_dep = as.integer(dep != "None"),
       sleep_cat = cut(sleep, breaks = c(-Inf, 5, 6, 8, Inf),
                       labels = c("<=5 h", "6 h", "7-8 h", ">=9 h")) |>
-                  fct_relevel("7-8 h"),     # reference = recommended range
+                  fct_relevel("7-8 h"),
       across(any_of(c("WTMEC2YR", "SDMVSTRA", "SDMVPSU")))
     ) |>
     select(-dep_raw)
 }
 
 dat <- prep(raw)
+```
 ```
 
 The ages are restricted to be greater than or equal to 18 years old, as it defines the target population of US adults. I kept depression as an ordered factor, where None < Several < Most. This factoring preserves order and sets it up if we want to use a proportional odds model. The sleep categories are set up to be less than or equal to 5 hours, 6, 7-8 hours (which serves as the reference category), and greater than 9 hours. This also follows the structure in [@owususleep], so we follow the literature. For the physical days active, for any response equal to "no", the numerical data point was set to 0. The days variable is only defined for the physically active; leaving it `NA` would create another missingness issue. Income is prepared to be a continuous variable. 
