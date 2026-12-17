@@ -1,4 +1,7 @@
-url: https://github.com/vjcitn/bst260project-template
+url: https://michj33.github.io/finalproject/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [articles]

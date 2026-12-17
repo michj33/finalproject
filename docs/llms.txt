@@ -20,14 +20,14 @@ future.
 
 ## All functions
 
-- [`cdcfiremort`](https://github.com/vjcitn/bst260project-template/reference/cdcfiremort.md)
+- [`cdcfiremort`](https://michj33.github.io/finalproject/reference/cdcfiremort.md)
   : data from CDC on rates of mortality by firearm by state by year
-- [`cdcmurd`](https://github.com/vjcitn/bst260project-template/reference/cdcmurd.md)
+- [`cdcmurd`](https://michj33.github.io/finalproject/reference/cdcmurd.md)
   : data from CDC on homicide rates by state by year
-- [`gunleg`](https://github.com/vjcitn/bst260project-template/reference/gunleg.md)
+- [`gunleg`](https://michj33.github.io/finalproject/reference/gunleg.md)
   : data from RAND corporation on historical record of state
   legislatures actions on firearms control
-- [`waterborne`](https://github.com/vjcitn/bst260project-template/reference/waterborne.md)
+- [`waterborne`](https://michj33.github.io/finalproject/reference/waterborne.md)
   : data from CDC on waterborne and foodborne illness events
 
 # Articles
@@ -36,9 +36,9 @@ future.
 
 - [NHANES Dataset: Is short sleep duration associated with depressive
   symptoms among US
-  adults?](https://github.com/vjcitn/bst260project-template/articles/nhanes.md):
+  adults?](https://michj33.github.io/finalproject/articles/nhanes.md):
 - [Project
-  Proposal](https://github.com/vjcitn/bst260project-template/articles/proposal.md):
+  Proposal](https://michj33.github.io/finalproject/articles/proposal.md):
 - [Waterborne data: Is there an association between the water exposure
   and the number of illnesses reported in a waterborne disease
-  outbreak?](https://github.com/vjcitn/bst260project-template/articles/waterborne.md):
+  outbreak?](https://michj33.github.io/finalproject/articles/waterborne.md):
