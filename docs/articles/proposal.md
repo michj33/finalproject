@@ -42,6 +42,21 @@ Dataset 2: Waterborne illness data
   data.
 - The outcome variable is illnesses, is a continuous variable that
   represents the total number of people who got the illness in that
-  specific outbreak.\
+  specific outbreak.
 - Potential confounders that I anticipate adjusting for are year, month
   (can turn into a season), and state.
+
+Sources:
+
+1.  Owusu, Sharon E., Osman A. Iddrisu, Gibson Anugwom, and Henry
+    Onyeaka, “Association Between Sleep Duration and Depressive Symptoms
+    Among U.S. Adults: A Cross-Sectional Analysis of National Health and
+    Nutrition Examination Survey 2021-2023,” Cureus, Vol. 18, No. 8,
+    August 2026, e114486. https://doi.org/10.7759/cureus.114486
+2.  McClung, R. Paul, David M. Roth, Marissa Vigar, Virginia A. Roberts,
+    Amy M. Kahler, Laura A. Cooley, Elizabeth D. Hilborn, Timothy J.
+    Wade, Kathleen E. Fullerton, Jonathan S. Yoder, and Vincent R. Hill,
+    “Waterborne Disease Outbreaks Associated With Environmental and
+    Undetermined Exposures to Water — United States, 2013–2014,”
+    Morbidity and Mortality Weekly Report, Vol. 66, No. 44,
+    November 2017. https://doi.org/10.15585/mmwr.mm6644a4
