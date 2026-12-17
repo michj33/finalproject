@@ -13,6 +13,7 @@ bibliography: refs.bib
 library(knitr)
 library(tidyverse)
 library(gtsummary)
+library(glmmTMB)
 ```
 
 # Introduction
@@ -190,6 +191,26 @@ This table 1 provides a good overview of the characterisitcs of the waterborne d
 #| fig-cap: "Distribution of outbreak illnesses and crude comparisons across water exposure categories."
 #| fig-height: 8
 
+waterborne_model <- waterborne_df |>
+  filter(!is.na(water_exposure))
+
+model_data <- waterborne_model |>
+  filter(
+    !is.na(illnesses),
+    illnesses >= 0,
+    !is.na(year),
+    !is.na(month)
+  ) %>%
+  mutate(
+    exposure_group = droplevels(factor(exposure_group)),
+    setting_group = factor(setting_group),
+    month = factor(
+      month,
+      levels = 1:12,
+      labels = month.abb
+    )
+  )
+
 p3 <- waterborne_model |>
   count(exposure_group) |>
   ggplot(aes(x = exposure_group, y = n)) +
@@ -301,19 +322,24 @@ summary(poisson_model)
 Looking at the poisson model results, we should first check if overdispersion is present. If it is, we need to use a negative binomial model. We can do a basic check of dividng the residual deviance by degrees of freedom, which gives us around 1,081. This shows overdispersion, so we do not choose the poisson model as our final model. 
 
 ```{r}
-model_data$year_c <- model_data$year - 2000
+model_data <- model_data %>%
+  mutate(year_centered = year - mean(year, na.rm = TRUE))
 
-nb_model <- MASS::glm.nb(
-  illnesses ~ exposure_group + year_c + month + setting_group,
-  data = model_data, init.theta = 1, control = glm.control(maxit = 100))
-summary(nb_model)
+# install.packages("glmmTMB")
+nb_tmb <- glmmTMB::glmmTMB(
+  illnesses ~ exposure_group + setting_group + year_centered + month,
+  family = glmmTMB::nbinom2,
+  data = model_data
+)
+summary(nb_tmb)
+
 ```
 
-When looking at the model results of the negative binomial model, we can also check for dispersion. Dividing the residual deviance by degrees of freedom, we see that is is around 1.23, which is close to 1 (we expect to to be close to 1 for an appropriate model). 
+The negative binomial model fits the data much better and taking overdisperson into consideration. 
 
-Summarizing the model, we see an association between water type and outbreak size. Compared with the reference exposure type of "drinking water", we see that every other group of water exposure type has fewer expected illnesses per outbreak. For example, the untreated recreational water type has an incidence rate of illness outbreak 0.62 times the incidence rate of illness due to drinking water. While this may seem contradictory at first, it's important to keep the context in mind. For example, a community drinking water system can expose hundreds of thousands of people at once, whereas an untreated recreational water center, such as a swimming pool, is less likely to expose individuals to an illness. Additionally, there a few very large outbreaks in history that may drive this direction of the relationship. In 1993, the Milkwaukee outbreak is classified in the dataset as a drinking-water outbreak, which can skew the relationship. Moreover, the incidence rate of environmental water exposure is 0.46 times the incidence rate of illness due to drinking water. 
+Summarizing the model, we see an association between water type and outbreak size. Compared with the reference exposure type of "drinking water", we see that every other group of water exposure type has fewer expected illnesses per outbreak. For example, the untreated recreational water type has an incidence rate of illness outbreak 0.66 times the incidence rate of illness due to drinking water. While this may seem contradictory at first, it's important to keep the context in mind. For example, a community drinking water system can expose hundreds of thousands of people at once, whereas an untreated recreational water center, such as a swimming pool, is less likely to expose individuals to an illness. Additionally, there a few very large outbreaks in history that may drive this direction of the relationship. In 1993, the Milkwaukee outbreak is classified in the dataset as a drinking-water outbreak, which can skew the relationship. Moreover, the incidence rate of environmental water exposure is 0.51 times the incidence rate of illness due to drinking water. 
 
-Looking at the other coefficients, we see that the incidence rate of illness outbreak for a 1 year increase is 0.948 times the incidence rate of the year prior, on average, holding all other covariates constant, according to this data. In other words, there are about 5% fewer expected illnesses per outbreak each year. From a public health standpoint, this makes sense and can be explained by improvements in public health practices over time, which include imporvements in water safety and general public awareness. 
+Looking at the other coefficients, we see that the incidence rate of illness outbreak for a 1 year increase is 0.949 times the incidence rate of the year prior, on average, holding all other covariates constant, according to this data. In other words, there are about 5% fewer expected illnesses per outbreak each year. From a public health standpoint, this makes sense and can be explained by improvements in public health practices over time, which include improvements in water safety and general public awareness. 
 
 Looking at the specific setting of the outbreak, we see that all settings have a much lower average incidence rate of illness outbreak compared to the reference level of community and public settings. This also makes sense, as even if there was an small "outbreak" of illness in settings such as healthcare and private residences, the number of people affected are much less than in a community area. 
 

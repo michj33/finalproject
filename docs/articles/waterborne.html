@@ -71,10 +71,1858 @@
 
 
 
+    <section class="section level2"><h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
+</h2>
+<section class="level2"><h3 id="objectives">Objectives<a class="anchor" aria-label="anchor" href="#objectives"></a>
+</h3>
+<p>The main objective of this analysis to answer the research question: is there an association between the type of water exposure and number of illnesses reported in a waterborne disease outbreak?</p>
+<p>The primary objective is to estimate this association. The exposure of interest is the type of water exposure, which is a categorical variable. I also want to adjust for potential confounders that may influence this relationship, for example the year, season, and state. Since the outcome type is count data, I want to also address any issues of overdispersion that would influence my model choice.</p>
+</section></section><section class="section level2"><h2 id="data-provenance">Data Provenance<a class="anchor" aria-label="anchor" href="#data-provenance"></a>
+</h2>
+<p>The dataset used is the waterborne dataset from the CDC, which contains records of waterborne disease outbreaks in the United States from 1971 to 2023. The unit of analysis is individual outbreaks that are recorded. The study population is reported disease outbreaks, not individuals.</p>
+<p>The primary exposure variable is water type, which includes the 4 following categories: drinking water, treated recreational water, untreated recreational water, and other/environmental water. The outcome variable is the number of illnesses reported in each outbreak. This is important to keep in mind during model interpretation, as the number of illnesses should be interpreted as an outbreak-level outcome, not individual. This must be a non-negative count variable and reperesents the total number of individuals who became ill.</p>
+<p>Potential variables that I anticipate include the time of year (specific year and month) when the outbreak occurred. This might change depending on the season, as potential seasonal patterns may influence both the bacteria in water and human illness.</p>
+<p>The literature <span class="citation" data-cites="mcclungwaterborne">(<a href="#ref-mcclungwaterborne" role="doc-biblioref">McClung et al. 2017</a>)</span> was used to provide relevant background for this analysis, looking at waterborne disease outbreaks that were associated specifically environmental water exposures. I used this to provide context on the different types of water exposures when developing this analysis plan.</p>
+<section class="level2"><h3 id="variable-preparation">Variable Preparation<a class="anchor" aria-label="anchor" href="#variable-preparation"></a>
+</h3>
+<p>The variables used in the analysis are converted to their appropriate data types. The number of illnesses and deaths, and year, are converted to numeric variables. Month, water exposure, and other categorical variables are treated as factors.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="st">"../data/waterborne.rda"</span><span class="op">)</span></span>
+<span><span class="va">waterborne_df</span> <span class="op">&lt;-</span> <span class="fu">bind_rows</span><span class="op">(</span><span class="va">waterborne</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">waterborne_df</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>,</span>
+<span>    month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">month</span><span class="op">)</span>,</span>
+<span>    illnesses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">illnesses</span><span class="op">)</span>,</span>
+<span>    deaths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">deaths</span><span class="op">)</span>,</span>
+<span>    water_exposure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span>,</span>
+<span>    state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">as.factor</a></span><span class="op">(</span><span class="va">state</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span></span>
+<span><span class="va">waterborne_df</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    exposure_group <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Missing exposure"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span>, <span class="fu">fixed</span><span class="op">(</span><span class="st">";"</span><span class="op">)</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Multiple exposure types"</span>,</span>
+<span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Drinking water"</span> <span class="op">~</span></span>
+<span>        <span class="st">"Drinking water"</span>,</span>
+<span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Other/Environmental water"</span> <span class="op">~</span></span>
+<span>        <span class="st">"Environmental water"</span>,</span>
+<span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Recreational water -- treated"</span> <span class="op">~</span></span>
+<span>        <span class="st">"Treated recreational water"</span>,</span>
+<span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Recreational water -- untreated"</span> <span class="op">~</span></span>
+<span>        <span class="st">"Untreated recreational water"</span>,</span>
+<span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span> <span class="op">==</span> <span class="st">"Undetermined water"</span> <span class="op">~</span></span>
+<span>        <span class="st">"Undetermined water"</span>,</span>
+<span></span>
+<span>      <span class="cn">TRUE</span> <span class="op">~</span> <span class="st">"Other/unknown"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span></span>
+<span><span class="va">waterborne_df</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    setting_group <span class="op">=</span> <span class="fu">case_when</span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Unknown"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"unknown|undetermined"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Unknown"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span>, <span class="fu">fixed</span><span class="op">(</span><span class="st">";"</span><span class="op">)</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Other or multiple settings"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"restaurant|cafeteria|food service"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Food service"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"hotel|motel|camp|cabin"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Lodging and recreation"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"hospital|nursing|correctional"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Healthcare and institutional"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"school|college|daycare|child care"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"School and childcare"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"community|municipality|public"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Community and public settings"</span>,</span>
+<span></span>
+<span>      <span class="fu">str_detect</span><span class="op">(</span><span class="fu">str_to_lower</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">setting</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 <span class="st">"private home|residence"</span><span class="op">)</span> <span class="op">~</span></span>
+<span>        <span class="st">"Private residence"</span>,</span>
+<span></span>
+<span>      <span class="cn">TRUE</span> <span class="op">~</span> <span class="st">"Other or multiple settings"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span></code></pre></div>
+</div>
+</section></section><section class="section level2"><h2 id="exploratory-data-analysis">Exploratory Data Analysis<a class="anchor" aria-label="anchor" href="#exploratory-data-analysis"></a>
+</h2>
+<p>I first created a table 1 to look at the characteristics of the outbreaks and water exposure categories. Continuous variables are summarized via median and IQR, whereas categorical variables are summarized using counts.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Table 1: Characteristics of Waterborne Disease Outbreaks</span></span>
+<span></span>
+<span><span class="va">table1_data</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">exposure_group</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    setting_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">setting_group</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">table1</span> <span class="op">&lt;-</span> <span class="va">table1_data</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span></span>
+<span>    <span class="va">exposure_group</span>,</span>
+<span>    <span class="va">year</span>,</span>
+<span>    <span class="va">month</span>,</span>
+<span>    <span class="va">illnesses</span>,</span>
+<span>    <span class="va">deaths</span>,</span>
+<span>    <span class="va">etiology_status</span>,</span>
+<span>    <span class="va">setting_group</span></span>
+<span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">tbl_summary</span><span class="op">(</span></span>
+<span>    by <span class="op">=</span> <span class="va">exposure_group</span>,</span>
+<span>    statistic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu">all_continuous</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{median} ({p25}, {p75})"</span>,</span>
+<span>      <span class="fu">all_categorical</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="st">"{n} ({p}%)"</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu">all_continuous</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span>,</span>
+<span>      <span class="fu">all_categorical</span><span class="op">(</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    missing <span class="op">=</span> <span class="st">"ifany"</span>,</span>
+<span>    label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>      <span class="va">year</span> <span class="op">~</span> <span class="st">"Year of outbreak"</span>,</span>
+<span>      <span class="va">month</span> <span class="op">~</span> <span class="st">"Month of outbreak"</span>,</span>
+<span>      <span class="va">illnesses</span> <span class="op">~</span> <span class="st">"Number of illnesses"</span>,</span>
+<span>      <span class="va">deaths</span> <span class="op">~</span> <span class="st">"Number of deaths"</span>,</span>
+<span>      <span class="va">etiology_status</span> <span class="op">~</span> <span class="st">"Etiology status"</span>,</span>
+<span>      <span class="va">setting_group</span> <span class="op">~</span> <span class="st">"Outbreak setting"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">add_overall</span><span class="op">(</span>last <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">add_n</span><span class="op">(</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">bold_labels</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">table1</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="zkvceuahqo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#zkvceuahqo table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#zkvceuahqo thead, #zkvceuahqo tbody, #zkvceuahqo tfoot, #zkvceuahqo tr, #zkvceuahqo td, #zkvceuahqo th {
+  border-style: none;
+}
+
+#zkvceuahqo p {
+  margin: 0;
+  padding: 0;
+}
+
+#zkvceuahqo .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#zkvceuahqo .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#zkvceuahqo .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#zkvceuahqo .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#zkvceuahqo .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#zkvceuahqo .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#zkvceuahqo .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#zkvceuahqo .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#zkvceuahqo .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#zkvceuahqo .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#zkvceuahqo .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#zkvceuahqo .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#zkvceuahqo .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#zkvceuahqo .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#zkvceuahqo .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#zkvceuahqo .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#zkvceuahqo .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#zkvceuahqo .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#zkvceuahqo .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#zkvceuahqo .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#zkvceuahqo .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#zkvceuahqo .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#zkvceuahqo .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#zkvceuahqo .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#zkvceuahqo .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#zkvceuahqo .gt_left {
+  text-align: left;
+}
+
+#zkvceuahqo .gt_center {
+  text-align: center;
+}
+
+#zkvceuahqo .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#zkvceuahqo .gt_font_normal {
+  font-weight: normal;
+}
+
+#zkvceuahqo .gt_font_bold {
+  font-weight: bold;
+}
+
+#zkvceuahqo .gt_font_italic {
+  font-style: italic;
+}
+
+#zkvceuahqo .gt_super {
+  font-size: 65%;
+}
+
+#zkvceuahqo .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#zkvceuahqo .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#zkvceuahqo .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#zkvceuahqo .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#zkvceuahqo .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#zkvceuahqo .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#zkvceuahqo .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#zkvceuahqo .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#zkvceuahqo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+<table class="table gt_table caption-top" style="width:100%;" data-quarto-bootstrap="false">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead><tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N</strong></th>
+<th id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Overall</strong><br>
+N = 66,713<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Drinking water</strong><br>
+N = 1,256<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Environmental water</strong><br>
+N = 180<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_3" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Missing exposure</strong><br>
+N = 63,607<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_4" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Multiple exposure types</strong><br>
+N = 32<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_5" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Treated recreational water</strong><br>
+N = 1,085<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_6" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Undetermined water</strong><br>
+N = 192<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+<th id="stat_7" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">
+<strong>Untreated recreational water</strong><br>
+N = 361<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span>
+</th>
+</tr></thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Year of outbreak</td>
+<td class="gt_row gt_center" headers="n">66,713</td>
+<td class="gt_row gt_center" headers="stat_0">2,014.0 (2,009.0, 2,018.0)</td>
+<td class="gt_row gt_center" headers="stat_1">1,995.0 (1,981.0, 2,015.0)</td>
+<td class="gt_row gt_center" headers="stat_2">2,010.0 (1,992.5, 2,017.0)</td>
+<td class="gt_row gt_center" headers="stat_3">2,014.0 (2,010.0, 2,018.0)</td>
+<td class="gt_row gt_center" headers="stat_4">2,022.0 (2,021.5, 2,023.0)</td>
+<td class="gt_row gt_center" headers="stat_5">2,009.0 (2,001.0, 2,016.0)</td>
+<td class="gt_row gt_center" headers="stat_6">2,017.0 (2,012.0, 2,019.0)</td>
+<td class="gt_row gt_center" headers="stat_7">2,008.0 (1,998.0, 2,016.0)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Month of outbreak</td>
+<td class="gt_row gt_center" headers="n">66,713</td>
+<td class="gt_row gt_center" headers="stat_0">5.0 (2.0, 9.0)</td>
+<td class="gt_row gt_center" headers="stat_1">7.0 (5.0, 9.0)</td>
+<td class="gt_row gt_center" headers="stat_2">7.0 (6.0, 8.5)</td>
+<td class="gt_row gt_center" headers="stat_3">5.0 (2.0, 9.0)</td>
+<td class="gt_row gt_center" headers="stat_4">7.0 (4.0, 9.0)</td>
+<td class="gt_row gt_center" headers="stat_5">7.0 (4.0, 8.0)</td>
+<td class="gt_row gt_center" headers="stat_6">7.0 (4.0, 9.0)</td>
+<td class="gt_row gt_center" headers="stat_7">7.0 (6.0, 7.0)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Number of illnesses</td>
+<td class="gt_row gt_center" headers="n">66,713</td>
+<td class="gt_row gt_center" headers="stat_0">14.0 (5.0, 30.0)</td>
+<td class="gt_row gt_center" headers="stat_1">14.0 (3.0, 60.0)</td>
+<td class="gt_row gt_center" headers="stat_2">7.0 (4.0, 19.5)</td>
+<td class="gt_row gt_center" headers="stat_3">14.0 (6.0, 30.0)</td>
+<td class="gt_row gt_center" headers="stat_4">2.0 (2.0, 3.0)</td>
+<td class="gt_row gt_center" headers="stat_5">8.0 (3.0, 22.0)</td>
+<td class="gt_row gt_center" headers="stat_6">3.0 (2.0, 7.0)</td>
+<td class="gt_row gt_center" headers="stat_7">10.0 (4.0, 33.0)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Number of deaths</td>
+<td class="gt_row gt_center" headers="n">58,785</td>
+<td class="gt_row gt_center" headers="stat_0">0.0 (0.0, 0.0)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0, 0.0)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0, 1.0)</td>
+<td class="gt_row gt_center" headers="stat_3">0.0 (0.0, 0.0)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0, 0.0)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0, 0.0)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0, 1.0)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0, 0.0)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Unknown</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">7,928</td>
+<td class="gt_row gt_center" headers="stat_1">37</td>
+<td class="gt_row gt_center" headers="stat_2">12</td>
+<td class="gt_row gt_center" headers="stat_3">7,625</td>
+<td class="gt_row gt_center" headers="stat_4">2</td>
+<td class="gt_row gt_center" headers="stat_5">169</td>
+<td class="gt_row gt_center" headers="stat_6">22</td>
+<td class="gt_row gt_center" headers="stat_7">61</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Etiology status</td>
+<td class="gt_row gt_center" headers="n">50,375</td>
+<td class="gt_row gt_center" headers="stat_0"><br></td>
+<td class="gt_row gt_center" headers="stat_1"><br></td>
+<td class="gt_row gt_center" headers="stat_2"><br></td>
+<td class="gt_row gt_center" headers="stat_3"><br></td>
+<td class="gt_row gt_center" headers="stat_4"><br></td>
+<td class="gt_row gt_center" headers="stat_5"><br></td>
+<td class="gt_row gt_center" headers="stat_6"><br></td>
+<td class="gt_row gt_center" headers="stat_7"><br></td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">24,889.0 (49.4%)</td>
+<td class="gt_row gt_center" headers="stat_1">780.0 (62.2%)</td>
+<td class="gt_row gt_center" headers="stat_2">136.0 (75.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">22,836.0 (48.2%)</td>
+<td class="gt_row gt_center" headers="stat_4">31.0 (96.9%)</td>
+<td class="gt_row gt_center" headers="stat_5">741.0 (70.8%)</td>
+<td class="gt_row gt_center" headers="stat_6">163.0 (86.2%)</td>
+<td class="gt_row gt_center" headers="stat_7">202.0 (61.6%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">739.0 (1.5%)</td>
+<td class="gt_row gt_center" headers="stat_1">41.0 (3.3%)</td>
+<td class="gt_row gt_center" headers="stat_2">10.0 (5.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">644.0 (1.4%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">25.0 (2.4%)</td>
+<td class="gt_row gt_center" headers="stat_6">12.0 (6.3%)</td>
+<td class="gt_row gt_center" headers="stat_7">7.0 (2.1%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">77.0 (0.2%)</td>
+<td class="gt_row gt_center" headers="stat_1">16.0 (1.3%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">54.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">2.0 (0.2%)</td>
+<td class="gt_row gt_center" headers="stat_6">1.0 (0.5%)</td>
+<td class="gt_row gt_center" headers="stat_7">4.0 (1.2%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">19.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">2.0 (0.2%)</td>
+<td class="gt_row gt_center" headers="stat_2">1.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">13.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">1.0 (0.5%)</td>
+<td class="gt_row gt_center" headers="stat_7">1.0 (0.3%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">6.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">1.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">4.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">1.0 (0.3%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">4.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Confirmed;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">1.0 (0.3%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Confirmed;Suspected;Confirmed;Suspected;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">32.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_1">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">31.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Confirmed;Suspected;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">316.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">7.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_2">1.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">283.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">19.0 (1.8%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">6.0 (1.8%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">14.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">14.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">25.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">24.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Confirmed;Suspected;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">22,970.0 (45.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">394.0 (31.4%)</td>
+<td class="gt_row gt_center" headers="stat_2">28.0 (15.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">22,227.0 (46.9%)</td>
+<td class="gt_row gt_center" headers="stat_4">1.0 (3.1%)</td>
+<td class="gt_row gt_center" headers="stat_5">230.0 (22.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">10.0 (5.3%)</td>
+<td class="gt_row gt_center" headers="stat_7">80.0 (24.4%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">302.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">4.0 (0.3%)</td>
+<td class="gt_row gt_center" headers="stat_2">2.0 (1.1%)</td>
+<td class="gt_row gt_center" headers="stat_3">281.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">10.0 (1.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">2.0 (1.1%)</td>
+<td class="gt_row gt_center" headers="stat_7">3.0 (0.9%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">20.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">1.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_3">19.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Confirmed;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">14.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">12.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">2.0 (0.6%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Confirmed;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Confirmed;Suspected;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Confirmed;Suspected;Suspected;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">791.0 (1.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">4.0 (0.3%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">769.0 (1.6%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">10.0 (1.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">8.0 (2.4%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">30.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">22.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">3.0 (0.3%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">5.0 (1.5%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">4.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">1.0 (0.3%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Confirmed;Suspected;Confirmed;Confirmed;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">61.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_1">2.0 (0.2%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">52.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">7.0 (2.1%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Confirmed;Confirmed;Suspected;Suspected;Suspected;Confirmed;Confirmed;Suspected;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">7.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">6.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Suspected;Confirmed;Confirmed;Confirmed;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Suspected;Confirmed;Suspected;Suspected;Suspected;Confirmed;Confirmed</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">1.0 (0.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Suspected;Suspected;Suspected;Suspected;Suspected</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_2">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_3">2.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Unknown</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">16,338</td>
+<td class="gt_row gt_center" headers="stat_1">2</td>
+<td class="gt_row gt_center" headers="stat_2">0</td>
+<td class="gt_row gt_center" headers="stat_3">16,262</td>
+<td class="gt_row gt_center" headers="stat_4">0</td>
+<td class="gt_row gt_center" headers="stat_5">38</td>
+<td class="gt_row gt_center" headers="stat_6">3</td>
+<td class="gt_row gt_center" headers="stat_7">33</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label" style="font-weight: bold">Outbreak setting</td>
+<td class="gt_row gt_center" headers="n">66,713</td>
+<td class="gt_row gt_center" headers="stat_0"><br></td>
+<td class="gt_row gt_center" headers="stat_1"><br></td>
+<td class="gt_row gt_center" headers="stat_2"><br></td>
+<td class="gt_row gt_center" headers="stat_3"><br></td>
+<td class="gt_row gt_center" headers="stat_4"><br></td>
+<td class="gt_row gt_center" headers="stat_5"><br></td>
+<td class="gt_row gt_center" headers="stat_6"><br></td>
+<td class="gt_row gt_center" headers="stat_7"><br></td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Community and public settings</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">407.0 (0.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">198.0 (15.8%)</td>
+<td class="gt_row gt_center" headers="stat_2">16.0 (8.9%)</td>
+<td class="gt_row gt_center" headers="stat_3">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">169.0 (15.6%)</td>
+<td class="gt_row gt_center" headers="stat_6">9.0 (4.7%)</td>
+<td class="gt_row gt_center" headers="stat_7">15.0 (4.2%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Food service</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">14,982.0 (22.5%)</td>
+<td class="gt_row gt_center" headers="stat_1">80.0 (6.4%)</td>
+<td class="gt_row gt_center" headers="stat_2">4.0 (2.2%)</td>
+<td class="gt_row gt_center" headers="stat_3">14,897.0 (23.4%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_6">1.0 (0.5%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Healthcare and institutional</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">22,978.0 (34.4%)</td>
+<td class="gt_row gt_center" headers="stat_1">253.0 (20.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">29.0 (16.1%)</td>
+<td class="gt_row gt_center" headers="stat_3">22,609.0 (35.5%)</td>
+<td class="gt_row gt_center" headers="stat_4">8.0 (25.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">3.0 (0.3%)</td>
+<td class="gt_row gt_center" headers="stat_6">76.0 (39.6%)</td>
+<td class="gt_row gt_center" headers="stat_7">0.0 (0.0%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Lodging and recreation</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">1,365.0 (2.0%)</td>
+<td class="gt_row gt_center" headers="stat_1">261.0 (20.8%)</td>
+<td class="gt_row gt_center" headers="stat_2">22.0 (12.2%)</td>
+<td class="gt_row gt_center" headers="stat_3">601.0 (0.9%)</td>
+<td class="gt_row gt_center" headers="stat_4">12.0 (37.5%)</td>
+<td class="gt_row gt_center" headers="stat_5">402.0 (37.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">27.0 (14.1%)</td>
+<td class="gt_row gt_center" headers="stat_7">40.0 (11.1%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    Other or multiple settings</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">9,089.0 (13.6%)</td>
+<td class="gt_row gt_center" headers="stat_1">311.0 (24.8%)</td>
+<td class="gt_row gt_center" headers="stat_2">94.0 (52.2%)</td>
+<td class="gt_row gt_center" headers="stat_3">8,018.0 (12.6%)</td>
+<td class="gt_row gt_center" headers="stat_4">9.0 (28.1%)</td>
+<td class="gt_row gt_center" headers="stat_5">340.0 (31.3%)</td>
+<td class="gt_row gt_center" headers="stat_6">45.0 (23.4%)</td>
+<td class="gt_row gt_center" headers="stat_7">272.0 (75.3%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Private residence</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">3,420.0 (5.1%)</td>
+<td class="gt_row gt_center" headers="stat_1">82.0 (6.5%)</td>
+<td class="gt_row gt_center" headers="stat_2">6.0 (3.3%)</td>
+<td class="gt_row gt_center" headers="stat_3">3,248.0 (5.1%)</td>
+<td class="gt_row gt_center" headers="stat_4">2.0 (6.3%)</td>
+<td class="gt_row gt_center" headers="stat_5">74.0 (6.8%)</td>
+<td class="gt_row gt_center" headers="stat_6">2.0 (1.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">6.0 (1.7%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">    School and childcare</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">7,551.0 (11.3%)</td>
+<td class="gt_row gt_center" headers="stat_1">39.0 (3.1%)</td>
+<td class="gt_row gt_center" headers="stat_2">3.0 (1.7%)</td>
+<td class="gt_row gt_center" headers="stat_3">7,463.0 (11.7%)</td>
+<td class="gt_row gt_center" headers="stat_4">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_5">45.0 (4.1%)</td>
+<td class="gt_row gt_center" headers="stat_6">0.0 (0.0%)</td>
+<td class="gt_row gt_center" headers="stat_7">1.0 (0.3%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">    Unknown</td>
+<td class="gt_row gt_center" headers="n"><br></td>
+<td class="gt_row gt_center" headers="stat_0">6,921.0 (10.4%)</td>
+<td class="gt_row gt_center" headers="stat_1">32.0 (2.5%)</td>
+<td class="gt_row gt_center" headers="stat_2">6.0 (3.3%)</td>
+<td class="gt_row gt_center" headers="stat_3">6,771.0 (10.6%)</td>
+<td class="gt_row gt_center" headers="stat_4">1.0 (3.1%)</td>
+<td class="gt_row gt_center" headers="stat_5">52.0 (4.8%)</td>
+<td class="gt_row gt_center" headers="stat_6">32.0 (16.7%)</td>
+<td class="gt_row gt_center" headers="stat_7">27.0 (7.5%)</td>
+</tr>
+</tbody>
+<tfoot><tr class="gt_footnotes odd">
+<td colspan="10" class="gt_footnote">
+<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> Median (Q1, Q3); n (%)</td>
+</tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+<p>Based on the table 1 created, we see that there are an observed 66,713 records, but much of the dataset is missing with respect to the type of water exposure.</p>
+<p>Among the data that we have, there is 3,106 outbreaks that had a recorded exposure category and that we use for our analysis. Drinking water looks like the most common exposure category, with 1,256 outbreaks, and following it is treated recreational water, with 1,085 outbreaks. The median number of illnesses across all types of outbreaks was 9, with drinking water outbreaks with the highest median of 14.</p>
+<p>Looking by year, we can also see that the median outbreak year was 1995 for drinking water, compared with 2009 and 2010 for treated recreational water and other/environmental water respectively. This could also provide us with some background information, as public health measures may have changed between 1995 and 2009-2010. This could indicate that the public health measures to ensure clean drinking water may have improved, whereas recreational and other environmental water still need programs to help ensure its cleanliness. For example, different water safety practices, surveillance, or reporting could potentially contribute to these observed changes.</p>
+<p>If we look specifically at the outbreak setting, healthcare and institutional settings represented the largest proportion of outbreaks, with about 34.4% of outbreaks, followed by food service settings (22.5%). This intuitively makes sense, as healthcare institutions may have some cross-contamination that happens and with food service settings, they may not have the appropriate water cleanliness measures in place or is a lot more difficult to implement there.</p>
+<p>This table 1 provides a good overview of the characterisitcs of the waterborne data that we can keep in mind while modeling, but it is important to note that there is a substantial amount of msising water exposure information. Since this is our main question, we are unable to use that data and so interpretation of this model should be done carefully.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">waterborne_model</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_data</span> <span class="op">&lt;-</span> <span class="va">waterborne_model</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">illnesses</span><span class="op">)</span>,</span>
+<span>    <span class="va">illnesses</span> <span class="op">&gt;=</span> <span class="fl">0</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">month</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    exposure_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">exposure_group</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    setting_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">setting_group</span><span class="op">)</span>,</span>
+<span>    month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>      <span class="va">month</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
+<span>      labels <span class="op">=</span> <span class="va">month.abb</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="va">waterborne_model</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span><span class="va">exposure_group</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">exposure_group</span>, y <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_col</span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="st">"Water exposure category"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Number of outbreaks"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"C. Number of outbreaks by exposure"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span></span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">35</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">p3</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-eda" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="waterborne_files/figure-html/fig-eda-1.png" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Distribution of outbreak illnesses and crude comparisons across water exposure categories.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The graph above visualizes the distribution of outbreaks across the different water exposure categories. We can see that drinking water was the most frequently reported exposure, which is then followed by treated recreational water and untreated recreational water. This intuitively makes sense, as recreational water exists in camp sites or other parks that may not have the infrastructure or capacity to be continuously monitored for water quality.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">p_year</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span></span>
+<span>  <span class="va">waterborne_model</span>,</span>
+<span>  <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">exposure_group</span>, y <span class="op">=</span> <span class="va">year</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_boxplot</span><span class="op">(</span></span>
+<span>    fill <span class="op">=</span> <span class="st">"grey85"</span>,</span>
+<span>    outlier.size <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span></span>
+<span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1970</span>, <span class="fl">2025</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="st">"Water exposure category"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Year of outbreak"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"A. Outbreak year"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span></span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">35</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">p_month</span> <span class="op">&lt;-</span> <span class="fu">ggplot</span><span class="op">(</span></span>
+<span>  <span class="va">waterborne_model</span>,</span>
+<span>  <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">exposure_group</span>, y <span class="op">=</span> <span class="va">month</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_boxplot</span><span class="op">(</span></span>
+<span>    fill <span class="op">=</span> <span class="st">"grey85"</span>,</span>
+<span>    outlier.size <span class="op">=</span> <span class="fl">0.5</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span></span>
+<span>    breaks <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
+<span>    limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="st">"Water exposure category"</span>,</span>
+<span>    y <span class="op">=</span> <span class="st">"Month of outbreak"</span>,</span>
+<span>    title <span class="op">=</span> <span class="st">"B. Outbreak month"</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span></span>
+<span>    axis.text.x <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">35</span>, hjust <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="op">(</span><span class="va">p_year</span> <span class="op">/</span> <span class="va">p_month</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>heights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output-display">
+<div id="fig-covar" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-fig"><div aria-describedby="fig-covar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="waterborne_files/figure-html/fig-covar-1.png" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-covar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 2: Distribution of outbreak year and month by water exposure category.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>The above graph also depicts the type of outbreak and its distribution across year and month. Originally, I was expecting that potentially, some types of water exposure types would be more likely to occur in the summer months, where more people go camping/travel, along with the warm weather that might affect bacteria growth and are more susceptible to more outbreaks. We see that the median month of outbreak is around July, but this makes sense as it is the median, so the rough disribution of outbreaks should be fairly uniform across the year.</p>
+</section><section class="section level2"><h2 id="modeling">Modeling<a class="anchor" aria-label="anchor" href="#modeling"></a>
+</h2>
+<p>I started with a poisson model, as the outcome data is count data, which is appropriate for the poisson model. I included the setting of outbreak, month, and year. I was originally worried that including both month and year would be highly collinear, but they represent different aspects of outbreak timing. The year accounts for more long-term trends, which can reflect more policy level changes such as water safety practices or surveillance. By including month, it can account for seasonal patterns. I also checked their correlation (-0.008) just to ensure that they were not highly collinear.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">waterborne_model</span> <span class="op">&lt;-</span> <span class="va">waterborne_df</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">water_exposure</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_data</span> <span class="op">&lt;-</span> <span class="va">waterborne_model</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span></span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">illnesses</span><span class="op">)</span>,</span>
+<span>    <span class="va">illnesses</span> <span class="op">&gt;=</span> <span class="fl">0</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span>,</span>
+<span>    <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">month</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span></span>
+<span>    exposure_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">exposure_group</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    setting_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">setting_group</span><span class="op">)</span>,</span>
+<span>    month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span></span>
+<span>      <span class="va">month</span>,</span>
+<span>      levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>,</span>
+<span>      labels <span class="op">=</span> <span class="va">month.abb</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">poisson_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span></span>
+<span>  <span class="va">illnesses</span> <span class="op">~</span> <span class="va">exposure_group</span> <span class="op">+</span> <span class="va">year</span> <span class="op">+</span> <span class="va">month</span> <span class="op">+</span> <span class="va">setting_group</span>,</span>
+<span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span>link <span class="op">=</span> <span class="st">"log"</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">model_data</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">poisson_model</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = illnesses ~ exposure_group + year + month + setting_group,
+    family = poisson(link = "log"), data = model_data)
+
+Coefficients:
+                                             Estimate Std. Error  z value
+(Intercept)                                -2.919e+00  1.982e-01  -14.728
+exposure_groupEnvironmental water          -2.376e+00  1.825e-02 -130.151
+exposure_groupMultiple exposure types      -3.175e+00  9.005e-02  -35.260
+exposure_groupTreated recreational water   -2.306e+00  5.191e-03 -444.249
+exposure_groupUndetermined water           -2.746e+00  2.580e-02 -106.466
+exposure_groupUntreated recreational water -1.602e+00  8.760e-03 -182.889
+year                                        5.089e-03  9.966e-05   51.065
+monthFeb                                   -9.452e-01  1.458e-02  -64.837
+monthMar                                    2.587e+00  7.171e-03  360.778
+monthApr                                   -9.927e-01  1.278e-02  -77.693
+monthMay                                   -4.802e-01  9.831e-03  -48.847
+monthJun                                    3.057e-02  8.324e-03    3.673
+monthJul                                   -1.938e-01  8.465e-03  -22.894
+monthAug                                   -3.054e-01  8.595e-03  -35.533
+monthSep                                   -6.567e-01  1.129e-02  -58.155
+monthOct                                   -9.457e-01  1.186e-02  -79.744
+monthNov                                   -1.231e+00  1.246e-02  -98.750
+monthDec                                   -7.902e-01  1.336e-02  -59.148
+setting_groupFood service                  -3.203e+00  1.110e-02 -288.723
+setting_groupHealthcare and institutional  -5.441e+00  1.843e-02 -295.148
+setting_groupLodging and recreation        -2.673e+00  5.322e-03 -502.360
+setting_groupOther or multiple settings    -2.633e+00  4.421e-03 -595.449
+setting_groupPrivate residence             -4.590e+00  2.579e-02 -178.007
+setting_groupSchool and childcare          -1.872e+00  1.319e-02 -141.861
+setting_groupUnknown                       -2.655e+00  1.235e-02 -214.962
+                                           Pr(&gt;|z|)
+(Intercept)                                 &lt; 2e-16 ***
+exposure_groupEnvironmental water           &lt; 2e-16 ***
+exposure_groupMultiple exposure types       &lt; 2e-16 ***
+exposure_groupTreated recreational water    &lt; 2e-16 ***
+exposure_groupUndetermined water            &lt; 2e-16 ***
+exposure_groupUntreated recreational water  &lt; 2e-16 ***
+year                                        &lt; 2e-16 ***
+monthFeb                                    &lt; 2e-16 ***
+monthMar                                    &lt; 2e-16 ***
+monthApr                                    &lt; 2e-16 ***
+monthMay                                    &lt; 2e-16 ***
+monthJun                                    0.00024 ***
+monthJul                                    &lt; 2e-16 ***
+monthAug                                    &lt; 2e-16 ***
+monthSep                                    &lt; 2e-16 ***
+monthOct                                    &lt; 2e-16 ***
+monthNov                                    &lt; 2e-16 ***
+monthDec                                    &lt; 2e-16 ***
+setting_groupFood service                   &lt; 2e-16 ***
+setting_groupHealthcare and institutional   &lt; 2e-16 ***
+setting_groupLodging and recreation         &lt; 2e-16 ***
+setting_groupOther or multiple settings     &lt; 2e-16 ***
+setting_groupPrivate residence              &lt; 2e-16 ***
+setting_groupSchool and childcare           &lt; 2e-16 ***
+setting_groupUnknown                        &lt; 2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for poisson family taken to be 1)
+
+    Null deviance: 6785600  on 3105  degrees of freedom
+Residual deviance: 3329920  on 3081  degrees of freedom
+AIC: 3343449
+
+Number of Fisher Scoring iterations: 9</code></pre>
+</div>
+</div>
+<p>Looking at the poisson model results, we should first check if overdispersion is present. If it is, we need to use a negative binomial model. We can do a basic check of dividng the residual deviance by degrees of freedom, which gives us around 1,081. This shows overdispersion, so we do not choose the poisson model as our final model.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model_data</span> <span class="op">&lt;-</span> <span class="va">model_data</span> <span class="op">%&gt;%</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>year_centered <span class="op">=</span> <span class="va">year</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">year</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># install.packages("glmmTMB")</span></span>
+<span><span class="va">nb_tmb</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span>
+<span>  <span class="va">illnesses</span> <span class="op">~</span> <span class="va">exposure_group</span> <span class="op">+</span> <span class="va">setting_group</span> <span class="op">+</span> <span class="va">year_centered</span> <span class="op">+</span> <span class="va">month</span>,</span>
+<span>  family <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">nbinom2</a></span>,</span>
+<span>  data <span class="op">=</span> <span class="va">model_data</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">nb_tmb</span><span class="op">)</span></span></code></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Family: nbinom2  ( log )
+Formula:          illnesses ~ exposure_group + setting_group + year_centered +
+    month
+Data: model_data
+
+      AIC       BIC    logLik -2*log(L)  df.resid
+  28132.5   28289.6  -14040.3   28080.5      3080
 
 
+Dispersion parameter for nbinom2 family (): 0.517
 
-<script id="quarto-html-after-body" type="application/javascript">
+Conditional model:
+                                            Estimate Std. Error z value
+(Intercept)                                 5.673118   0.137708   41.20
+exposure_groupEnvironmental water          -0.667035   0.122069   -5.46
+exposure_groupMultiple exposure types      -0.836068   0.278020   -3.01
+exposure_groupTreated recreational water   -0.479043   0.071691   -6.68
+exposure_groupUndetermined water           -1.024056   0.129434   -7.91
+exposure_groupUntreated recreational water -0.421753   0.099107   -4.26
+setting_groupFood service                  -1.820684   0.176334  -10.33
+setting_groupHealthcare and institutional  -2.997119   0.127876  -23.44
+setting_groupLodging and recreation        -2.144796   0.100924  -21.25
+setting_groupOther or multiple settings    -1.619131   0.102262  -15.83
+setting_groupPrivate residence             -3.097577   0.145078  -21.35
+setting_groupSchool and childcare          -1.784979   0.175000  -10.20
+setting_groupUnknown                       -1.749756   0.150375  -11.64
+year_centered                              -0.052285   0.002327  -22.46
+monthFeb                                   -0.329693   0.163890   -2.01
+monthMar                                    1.564997   0.157967    9.91
+monthApr                                   -0.447361   0.149531   -2.99
+monthMay                                    0.008972   0.142226    0.06
+monthJun                                    0.525563   0.129922    4.05
+monthJul                                    0.319390   0.125938    2.54
+monthAug                                    0.051454   0.130150    0.40
+monthSep                                   -0.242265   0.148042   -1.64
+monthOct                                   -0.585635   0.161299   -3.63
+monthNov                                   -0.710165   0.165079   -4.30
+monthDec                                   -0.177170   0.171374   -1.03
+                                           Pr(&gt;|z|)
+(Intercept)                                 &lt; 2e-16 ***
+exposure_groupEnvironmental water          4.64e-08 ***
+exposure_groupMultiple exposure types      0.002636 **
+exposure_groupTreated recreational water   2.36e-11 ***
+exposure_groupUndetermined water           2.54e-15 ***
+exposure_groupUntreated recreational water 2.09e-05 ***
+setting_groupFood service                   &lt; 2e-16 ***
+setting_groupHealthcare and institutional   &lt; 2e-16 ***
+setting_groupLodging and recreation         &lt; 2e-16 ***
+setting_groupOther or multiple settings     &lt; 2e-16 ***
+setting_groupPrivate residence              &lt; 2e-16 ***
+setting_groupSchool and childcare           &lt; 2e-16 ***
+setting_groupUnknown                        &lt; 2e-16 ***
+year_centered                               &lt; 2e-16 ***
+monthFeb                                   0.044254 *
+monthMar                                    &lt; 2e-16 ***
+monthApr                                   0.002774 **
+monthMay                                   0.949701
+monthJun                                   5.23e-05 ***
+monthJul                                   0.011210 *
+monthAug                                   0.692589
+monthSep                                   0.101743
+monthOct                                   0.000283 ***
+monthNov                                   1.69e-05 ***
+monthDec                                   0.301220
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>The negative binomial model fits the data much better and taking overdisperson into consideration.</p>
+<p>Summarizing the model, we see an association between water type and outbreak size. Compared with the reference exposure type of “drinking water”, we see that every other group of water exposure type has fewer expected illnesses per outbreak. For example, the untreated recreational water type has an incidence rate of illness outbreak 0.66 times the incidence rate of illness due to drinking water. While this may seem contradictory at first, it’s important to keep the context in mind. For example, a community drinking water system can expose hundreds of thousands of people at once, whereas an untreated recreational water center, such as a swimming pool, is less likely to expose individuals to an illness. Additionally, there a few very large outbreaks in history that may drive this direction of the relationship. In 1993, the Milkwaukee outbreak is classified in the dataset as a drinking-water outbreak, which can skew the relationship. Moreover, the incidence rate of environmental water exposure is 0.51 times the incidence rate of illness due to drinking water.</p>
+<p>Looking at the other coefficients, we see that the incidence rate of illness outbreak for a 1 year increase is 0.949 times the incidence rate of the year prior, on average, holding all other covariates constant, according to this data. In other words, there are about 5% fewer expected illnesses per outbreak each year. From a public health standpoint, this makes sense and can be explained by improvements in public health practices over time, which include improvements in water safety and general public awareness.</p>
+<p>Looking at the specific setting of the outbreak, we see that all settings have a much lower average incidence rate of illness outbreak compared to the reference level of community and public settings. This also makes sense, as even if there was an small “outbreak” of illness in settings such as healthcare and private residences, the number of people affected are much less than in a community area.</p>
+</section><section class="section level2"><h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
+</h2>
+<p>There are a few important limitations that need to be addressed. First, the unit of analysis is the outbreak itself, not individuals who have or got the illness. These results will thus compare outbreaks linked to particular water exposure types, not about an individual’s risk of illness in the outbreak. This is important when making public health decisions against the results of this analysis. The severity of the outbreak will also depend on how many people are exposed. If a community pool was the source of the outbreak, then the number of people affected would be a less than if a communal water supply (for example, an entire city relies on 1 source of water).</p>
+<p>Furthermore, the outbreaks reported in this dataset are those that were detected and reported on a national level. There may be smaller outbreaks that never made it into the data, so this is just an estimate.</p>
+<p>Finally, there may be an issue with exposure classification in some instances. In the dataset, there were 2 categories that were called “undetermined” and “multiple exposure types” for water exposure type. We are unable to determine where these water exposures come from and thus makes the analysis more difficult in terms of public health conclusions able to be drawn from this, as it becomes a missing data problem.</p>
+</section><section class="section level2"><h2 id="final-conclusions">Final Conclusions<a class="anchor" aria-label="anchor" href="#final-conclusions"></a>
+</h2>
+<p>In this analysis, I looked at waterborne disease outbreaks in the US and wanted to investigate if there was a relationship between water exposure type and outbreak. I adjusted for year, month, and setting. A negative binomial model was used and found that on average, all types of water exposure (environmental, treated recreational, untreated recreational, multiple exposure, and undetermined exposures) had lower incidence rates than compared to the reference exposure of drinking water.</p>
+<p>From a public health perspective, this suggests that outbreaks related to drinking water affect many more people per event than the other exposure types measured in the dataset. This highlights the importance and need for consistent monitoring, treatment, and response for drinking water outbreaks. There is a higher need for prioritizing drinking water safety as an important piece of disease prevention.</p>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-mcclungwaterborne" class="csl-entry" role="listitem">
+McClung, R. Paul, David M. Roth, Marissa Vigar, et al. 2017. <span>“Waterborne Disease Outbreaks Associated with Environmental and Undetermined Exposures to Water — <span>United States</span>, 2013–2014.”</span> <em>Morbidity and Mortality Weekly Report</em> 66 (44): 1222–25. <a href="https://doi.org/10.15585/mmwr.mm6644a4" class="external-link">https://doi.org/10.15585/mmwr.mm6644a4</a>.
+</div>
+</div>
+</section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
@@ -157,7 +2005,8 @@
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

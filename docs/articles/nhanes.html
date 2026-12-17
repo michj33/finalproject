@@ -120,30 +120,25 @@
 <span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">prep</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span></span></code></pre></div>
 </div>
-<pre><code>
-The ages are restricted to be greater than or equal to 18 years old, as it defines the target population of US adults. I kept depression as an ordered factor, where None &lt; Several &lt; Most. This factoring preserves order and sets it up if we want to use a proportional odds model. The sleep categories are set up to be less than or equal to 5 hours, 6, 7-8 hours (which serves as the reference category), and greater than 9 hours. This also follows the structure in [@owususleep], so we follow the literature. For the physical days active, for any response equal to "no", the numerical data point was set to 0. The days variable is only defined for the physically active; leaving it `NA` would create another missingness issue. Income is prepared to be a continuous variable.
-
-# Exploratory Data Analysis
-
-We can look to see in general, how much missing data we are dealing with in the dataset.
-
-
-::: {.cell}
-
-```{.r .cell-code}
-primary_vars &lt;- c("sleep", "dep", "age", "sex", "race", "educ", "income10k", "physact", "smoke")
-
-n_all   &lt;- nrow(raw)
-n_adult &lt;- nrow(dat)
-n_sleep &lt;- sum(!is.na(dat$sleep))
-n_both  &lt;- sum(complete.cases(dat[, c("sleep", "dep")]))
-n_cc    &lt;- sum(complete.cases(dat[, primary_vars]))
-
-tibble(
-  step = c("All NHANES records", "Adults (age &gt;= 18)", "...with non-missing sleep",
-           "...and non-missing depression", "...and non-missing covariates (analytic sample)"),
-  n = c(n_all, n_adult, n_sleep, n_both, n_cc)
-) |&gt; mutate(dropped = lag(n) - n) |&gt; kable(caption = "Participant flow")</code></pre>
+<p>The ages are restricted to be greater than or equal to 18 years old, as it defines the target population of US adults. I kept depression as an ordered factor, where None &lt; Several &lt; Most. This factoring preserves order and sets it up if we want to use a proportional odds model. The sleep categories are set up to be less than or equal to 5 hours, 6, 7-8 hours (which serves as the reference category), and greater than 9 hours. This also follows the structure in <span class="citation" data-cites="owususleep">(<a href="#ref-owususleep" role="doc-biblioref">Owusu et al. 2026</a>)</span>, so we follow the literature. For the physical days active, for any response equal to “no”, the numerical data point was set to 0. The days variable is only defined for the physically active; leaving it <code>NA</code> would create another missingness issue. Income is prepared to be a continuous variable.</p>
+</section></section><section class="section level2"><h2 id="exploratory-data-analysis">Exploratory Data Analysis<a class="anchor" aria-label="anchor" href="#exploratory-data-analysis"></a>
+</h2>
+<p>We can look to see in general, how much missing data we are dealing with in the dataset.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">primary_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep"</span>, <span class="st">"dep"</span>, <span class="st">"age"</span>, <span class="st">"sex"</span>, <span class="st">"race"</span>, <span class="st">"educ"</span>, <span class="st">"income10k"</span>, <span class="st">"physact"</span>, <span class="st">"smoke"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">n_all</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span></span>
+<span><span class="va">n_adult</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span></span>
+<span><span class="va">n_sleep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">dat</span><span class="op">$</span><span class="va">sleep</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">n_both</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sleep"</span>, <span class="st">"dep"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">n_cc</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span>, <span class="va">primary_vars</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tibble</span><span class="op">(</span></span>
+<span>  step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"All NHANES records"</span>, <span class="st">"Adults (age &gt;= 18)"</span>, <span class="st">"...with non-missing sleep"</span>,</span>
+<span>           <span class="st">"...and non-missing depression"</span>, <span class="st">"...and non-missing covariates (analytic sample)"</span><span class="op">)</span>,</span>
+<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n_all</span>, <span class="va">n_adult</span>, <span class="va">n_sleep</span>, <span class="va">n_both</span>, <span class="va">n_cc</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>dropped <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lag.html" class="external-link">lag</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">kable</span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Participant flow"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
 <table class="table caption-top">
 <caption>Participant flow</caption>
@@ -270,7 +265,7 @@ tibble(
 </tbody>
 </table>
 </div>
-<p>:::</p>
+</div>
 <p>Complete-case regression is unbiased if missingness depends on the covariates in the model but not on the outcome after conditioning on them (a form of MAR), so MCAR is not required. This assumption cannot be tested directly. I can check whether missingness is related to observed characteristics, which rules out MCAR but not MNAR.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
@@ -283,23 +278,23 @@ tibble(
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Adults with complete vs. incomplete data on the primary variables"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="dsscxcxyns" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#dsscxcxyns table {
+<div id="kvdsbwjlcf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kvdsbwjlcf table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#dsscxcxyns thead, #dsscxcxyns tbody, #dsscxcxyns tfoot, #dsscxcxyns tr, #dsscxcxyns td, #dsscxcxyns th {
+#kvdsbwjlcf thead, #kvdsbwjlcf tbody, #kvdsbwjlcf tfoot, #kvdsbwjlcf tr, #kvdsbwjlcf td, #kvdsbwjlcf th {
   border-style: none;
 }
 
-#dsscxcxyns p {
+#kvdsbwjlcf p {
   margin: 0;
   padding: 0;
 }
 
-#dsscxcxyns .gt_table {
+#kvdsbwjlcf .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -325,12 +320,12 @@ tibble(
   border-left-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_caption {
+#kvdsbwjlcf .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#dsscxcxyns .gt_title {
+#kvdsbwjlcf .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -342,7 +337,7 @@ tibble(
   border-bottom-width: 0;
 }
 
-#dsscxcxyns .gt_subtitle {
+#kvdsbwjlcf .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -354,7 +349,7 @@ tibble(
   border-top-width: 0;
 }
 
-#dsscxcxyns .gt_heading {
+#kvdsbwjlcf .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -366,13 +361,13 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_bottom_border {
+#kvdsbwjlcf .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_col_headings {
+#kvdsbwjlcf .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -387,7 +382,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_col_heading {
+#kvdsbwjlcf .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -407,7 +402,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#dsscxcxyns .gt_column_spanner_outer {
+#kvdsbwjlcf .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -419,15 +414,15 @@ tibble(
   padding-right: 4px;
 }
 
-#dsscxcxyns .gt_column_spanner_outer:first-child {
+#kvdsbwjlcf .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#dsscxcxyns .gt_column_spanner_outer:last-child {
+#kvdsbwjlcf .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#dsscxcxyns .gt_column_spanner {
+#kvdsbwjlcf .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -439,11 +434,11 @@ tibble(
   width: 100%;
 }
 
-#dsscxcxyns .gt_spanner_row {
+#kvdsbwjlcf .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#dsscxcxyns .gt_group_heading {
+#kvdsbwjlcf .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -469,7 +464,7 @@ tibble(
   text-align: left;
 }
 
-#dsscxcxyns .gt_empty_group_heading {
+#kvdsbwjlcf .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -484,15 +479,15 @@ tibble(
   vertical-align: middle;
 }
 
-#dsscxcxyns .gt_from_md > :first-child {
+#kvdsbwjlcf .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#dsscxcxyns .gt_from_md > :last-child {
+#kvdsbwjlcf .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#dsscxcxyns .gt_row {
+#kvdsbwjlcf .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -511,7 +506,7 @@ tibble(
   overflow-x: hidden;
 }
 
-#dsscxcxyns .gt_stub {
+#kvdsbwjlcf .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -524,7 +519,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dsscxcxyns .gt_stub_row_group {
+#kvdsbwjlcf .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -538,15 +533,15 @@ tibble(
   vertical-align: top;
 }
 
-#dsscxcxyns .gt_row_group_first td {
+#kvdsbwjlcf .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#dsscxcxyns .gt_row_group_first th {
+#kvdsbwjlcf .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#dsscxcxyns .gt_summary_row {
+#kvdsbwjlcf .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -556,16 +551,16 @@ tibble(
   padding-right: 5px;
 }
 
-#dsscxcxyns .gt_first_summary_row {
+#kvdsbwjlcf .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_first_summary_row.thick {
+#kvdsbwjlcf .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#dsscxcxyns .gt_last_summary_row {
+#kvdsbwjlcf .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -575,7 +570,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_grand_summary_row {
+#kvdsbwjlcf .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -585,7 +580,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dsscxcxyns .gt_first_grand_summary_row {
+#kvdsbwjlcf .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -595,7 +590,7 @@ tibble(
   border-top-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_last_grand_summary_row_top {
+#kvdsbwjlcf .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -605,11 +600,11 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_striped {
+#kvdsbwjlcf .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#dsscxcxyns .gt_table_body {
+#kvdsbwjlcf .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -618,7 +613,7 @@ tibble(
   border-bottom-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_footnotes {
+#kvdsbwjlcf .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -632,7 +627,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_footnote {
+#kvdsbwjlcf .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -641,7 +636,7 @@ tibble(
   padding-right: 5px;
 }
 
-#dsscxcxyns .gt_sourcenotes {
+#kvdsbwjlcf .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -655,7 +650,7 @@ tibble(
   border-right-color: #D3D3D3;
 }
 
-#dsscxcxyns .gt_sourcenote {
+#kvdsbwjlcf .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -663,72 +658,72 @@ tibble(
   padding-right: 5px;
 }
 
-#dsscxcxyns .gt_left {
+#kvdsbwjlcf .gt_left {
   text-align: left;
 }
 
-#dsscxcxyns .gt_center {
+#kvdsbwjlcf .gt_center {
   text-align: center;
 }
 
-#dsscxcxyns .gt_right {
+#kvdsbwjlcf .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#dsscxcxyns .gt_font_normal {
+#kvdsbwjlcf .gt_font_normal {
   font-weight: normal;
 }
 
-#dsscxcxyns .gt_font_bold {
+#kvdsbwjlcf .gt_font_bold {
   font-weight: bold;
 }
 
-#dsscxcxyns .gt_font_italic {
+#kvdsbwjlcf .gt_font_italic {
   font-style: italic;
 }
 
-#dsscxcxyns .gt_super {
+#kvdsbwjlcf .gt_super {
   font-size: 65%;
 }
 
-#dsscxcxyns .gt_footnote_marks {
+#kvdsbwjlcf .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#dsscxcxyns .gt_asterisk {
+#kvdsbwjlcf .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#dsscxcxyns .gt_indent_1 {
+#kvdsbwjlcf .gt_indent_1 {
   text-indent: 5px;
 }
 
-#dsscxcxyns .gt_indent_2 {
+#kvdsbwjlcf .gt_indent_2 {
   text-indent: 10px;
 }
 
-#dsscxcxyns .gt_indent_3 {
+#kvdsbwjlcf .gt_indent_3 {
   text-indent: 15px;
 }
 
-#dsscxcxyns .gt_indent_4 {
+#kvdsbwjlcf .gt_indent_4 {
   text-indent: 20px;
 }
 
-#dsscxcxyns .gt_indent_5 {
+#kvdsbwjlcf .gt_indent_5 {
   text-indent: 25px;
 }
 
-#dsscxcxyns .katex-display {
+#kvdsbwjlcf .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#dsscxcxyns div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kvdsbwjlcf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -862,23 +857,23 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
 <span>  <span class="fu">add_p</span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">modify_caption</span><span class="op">(</span><span class="st">"Table 1. Characteristics by days depressed in past 2 weeks"</span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
-<div id="skhvhvoslc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#skhvhvoslc table {
+<div id="vyruemmjso" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#vyruemmjso table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#skhvhvoslc thead, #skhvhvoslc tbody, #skhvhvoslc tfoot, #skhvhvoslc tr, #skhvhvoslc td, #skhvhvoslc th {
+#vyruemmjso thead, #vyruemmjso tbody, #vyruemmjso tfoot, #vyruemmjso tr, #vyruemmjso td, #vyruemmjso th {
   border-style: none;
 }
 
-#skhvhvoslc p {
+#vyruemmjso p {
   margin: 0;
   padding: 0;
 }
 
-#skhvhvoslc .gt_table {
+#vyruemmjso .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -904,12 +899,12 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-left-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_caption {
+#vyruemmjso .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#skhvhvoslc .gt_title {
+#vyruemmjso .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -921,7 +916,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-width: 0;
 }
 
-#skhvhvoslc .gt_subtitle {
+#vyruemmjso .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -933,7 +928,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-width: 0;
 }
 
-#skhvhvoslc .gt_heading {
+#vyruemmjso .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -945,13 +940,13 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_bottom_border {
+#vyruemmjso .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_col_headings {
+#vyruemmjso .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -966,7 +961,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_col_heading {
+#vyruemmjso .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -986,7 +981,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#skhvhvoslc .gt_column_spanner_outer {
+#vyruemmjso .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -998,15 +993,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 4px;
 }
 
-#skhvhvoslc .gt_column_spanner_outer:first-child {
+#vyruemmjso .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#skhvhvoslc .gt_column_spanner_outer:last-child {
+#vyruemmjso .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#skhvhvoslc .gt_column_spanner {
+#vyruemmjso .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1018,11 +1013,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   width: 100%;
 }
 
-#skhvhvoslc .gt_spanner_row {
+#vyruemmjso .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#skhvhvoslc .gt_group_heading {
+#vyruemmjso .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1048,7 +1043,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   text-align: left;
 }
 
-#skhvhvoslc .gt_empty_group_heading {
+#vyruemmjso .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1063,15 +1058,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: middle;
 }
 
-#skhvhvoslc .gt_from_md > :first-child {
+#vyruemmjso .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#skhvhvoslc .gt_from_md > :last-child {
+#vyruemmjso .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#skhvhvoslc .gt_row {
+#vyruemmjso .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1090,7 +1085,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   overflow-x: hidden;
 }
 
-#skhvhvoslc .gt_stub {
+#vyruemmjso .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1103,7 +1098,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#skhvhvoslc .gt_stub_row_group {
+#vyruemmjso .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1117,15 +1112,15 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   vertical-align: top;
 }
 
-#skhvhvoslc .gt_row_group_first td {
+#vyruemmjso .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#skhvhvoslc .gt_row_group_first th {
+#vyruemmjso .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#skhvhvoslc .gt_summary_row {
+#vyruemmjso .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1135,16 +1130,16 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#skhvhvoslc .gt_first_summary_row {
+#vyruemmjso .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_first_summary_row.thick {
+#vyruemmjso .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#skhvhvoslc .gt_last_summary_row {
+#vyruemmjso .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1154,7 +1149,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_grand_summary_row {
+#vyruemmjso .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1164,7 +1159,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#skhvhvoslc .gt_first_grand_summary_row {
+#vyruemmjso .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1174,7 +1169,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-top-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_last_grand_summary_row_top {
+#vyruemmjso .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1184,11 +1179,11 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_striped {
+#vyruemmjso .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#skhvhvoslc .gt_table_body {
+#vyruemmjso .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1197,7 +1192,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-bottom-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_footnotes {
+#vyruemmjso .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1211,7 +1206,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_footnote {
+#vyruemmjso .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1220,7 +1215,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#skhvhvoslc .gt_sourcenotes {
+#vyruemmjso .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1234,7 +1229,7 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   border-right-color: #D3D3D3;
 }
 
-#skhvhvoslc .gt_sourcenote {
+#vyruemmjso .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1242,72 +1237,72 @@ N = 1,533<span class="gt_footnote_marks" style="white-space:nowrap;font-style:it
   padding-right: 5px;
 }
 
-#skhvhvoslc .gt_left {
+#vyruemmjso .gt_left {
   text-align: left;
 }
 
-#skhvhvoslc .gt_center {
+#vyruemmjso .gt_center {
   text-align: center;
 }
 
-#skhvhvoslc .gt_right {
+#vyruemmjso .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#skhvhvoslc .gt_font_normal {
+#vyruemmjso .gt_font_normal {
   font-weight: normal;
 }
 
-#skhvhvoslc .gt_font_bold {
+#vyruemmjso .gt_font_bold {
   font-weight: bold;
 }
 
-#skhvhvoslc .gt_font_italic {
+#vyruemmjso .gt_font_italic {
   font-style: italic;
 }
 
-#skhvhvoslc .gt_super {
+#vyruemmjso .gt_super {
   font-size: 65%;
 }
 
-#skhvhvoslc .gt_footnote_marks {
+#vyruemmjso .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#skhvhvoslc .gt_asterisk {
+#vyruemmjso .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#skhvhvoslc .gt_indent_1 {
+#vyruemmjso .gt_indent_1 {
   text-indent: 5px;
 }
 
-#skhvhvoslc .gt_indent_2 {
+#vyruemmjso .gt_indent_2 {
   text-indent: 10px;
 }
 
-#skhvhvoslc .gt_indent_3 {
+#vyruemmjso .gt_indent_3 {
   text-indent: 15px;
 }
 
-#skhvhvoslc .gt_indent_4 {
+#vyruemmjso .gt_indent_4 {
   text-indent: 20px;
 }
 
-#skhvhvoslc .gt_indent_5 {
+#vyruemmjso .gt_indent_5 {
   text-indent: 25px;
 }
 
-#skhvhvoslc .katex-display {
+#vyruemmjso .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#skhvhvoslc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#vyruemmjso div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1688,7 +1683,7 @@ Figure 2: Sleep duration by candidate confounders.
 </div>
 </div>
 <p>Roughly across the primary covariates, we see that the distribution is fairly similar.</p>
-</section></section><section class="section level2"><h2 id="modeling">Modeling<a class="anchor" aria-label="anchor" href="#modeling"></a>
+</section><section class="section level2"><h2 id="modeling">Modeling<a class="anchor" aria-label="anchor" href="#modeling"></a>
 </h2>
 <p>I used a proportional-odds logistic regression model to model the various levels of outcomes of depression.</p>
 <p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">Y_i \in \{1, 2, 3\}</annotation></semantics></math> = {None, Several, Most} be the ordered outcome for person <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>, and let $X_{i1} = $ sleep (h/night), with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><annotation encoding="application/x-tex">X_{i2}</annotation></semantics></math> is age (years), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">X_{i3}</annotation></semantics></math> is sex (male is the reference level), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">X_{i4}</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>7</mn></mrow></msub><annotation encoding="application/x-tex">X_{i7}</annotation></semantics></math> are the races (with black as the reference), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>8</mn></mrow></msub><annotation encoding="application/x-tex">X_{i8}</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>11</mn></mrow></msub><annotation encoding="application/x-tex">X_{i11}</annotation></semantics></math> are the education levels, with “8th grade or less” being the reference level, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>12</mn></mrow></msub><annotation encoding="application/x-tex">X_{i12}</annotation></semantics></math> is income, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>13</mn></mrow></msub><annotation encoding="application/x-tex">X_{i13}</annotation></semantics></math> is an indicator variable of physical activity and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>i</mi><mn>14</mn></mrow></msub><annotation encoding="application/x-tex">X_{i14}</annotation></semantics></math> is an indicator variable of smoking.</p>

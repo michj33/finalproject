@@ -79,29 +79,40 @@ prep <- function(d) {
 dat <- prep(raw)
 ```
 
-    The ages are restricted to be greater than or equal to 18 years old, as it defines the target population of US adults. I kept depression as an ordered factor, where None < Several < Most. This factoring preserves order and sets it up if we want to use a proportional odds model. The sleep categories are set up to be less than or equal to 5 hours, 6, 7-8 hours (which serves as the reference category), and greater than 9 hours. This also follows the structure in [@owususleep], so we follow the literature. For the physical days active, for any response equal to "no", the numerical data point was set to 0. The days variable is only defined for the physically active; leaving it `NA` would create another missingness issue. Income is prepared to be a continuous variable.
+The ages are restricted to be greater than or equal to 18 years old, as
+it defines the target population of US adults. I kept depression as an
+ordered factor, where None \< Several \< Most. This factoring preserves
+order and sets it up if we want to use a proportional odds model. The
+sleep categories are set up to be less than or equal to 5 hours, 6, 7-8
+hours (which serves as the reference category), and greater than 9
+hours. This also follows the structure in ([Owusu et al.
+2026](#ref-owususleep)), so we follow the literature. For the physical
+days active, for any response equal to “no”, the numerical data point
+was set to 0. The days variable is only defined for the physically
+active; leaving it `NA` would create another missingness issue. Income
+is prepared to be a continuous variable.
 
-    # Exploratory Data Analysis
+## Exploratory Data Analysis
 
-    We can look to see in general, how much missing data we are dealing with in the dataset.
+We can look to see in general, how much missing data we are dealing with
+in the dataset.
 
+``` r
 
-    ::: {.cell}
+primary_vars <- c("sleep", "dep", "age", "sex", "race", "educ", "income10k", "physact", "smoke")
 
-    ```{.r .cell-code}
-    primary_vars <- c("sleep", "dep", "age", "sex", "race", "educ", "income10k", "physact", "smoke")
+n_all   <- nrow(raw)
+n_adult <- nrow(dat)
+n_sleep <- sum(!is.na(dat$sleep))
+n_both  <- sum(complete.cases(dat[, c("sleep", "dep")]))
+n_cc    <- sum(complete.cases(dat[, primary_vars]))
 
-    n_all   <- nrow(raw)
-    n_adult <- nrow(dat)
-    n_sleep <- sum(!is.na(dat$sleep))
-    n_both  <- sum(complete.cases(dat[, c("sleep", "dep")]))
-    n_cc    <- sum(complete.cases(dat[, primary_vars]))
-
-    tibble(
-      step = c("All NHANES records", "Adults (age >= 18)", "...with non-missing sleep",
-               "...and non-missing depression", "...and non-missing covariates (analytic sample)"),
-      n = c(n_all, n_adult, n_sleep, n_both, n_cc)
-    ) |> mutate(dropped = lag(n) - n) |> kable(caption = "Participant flow")
+tibble(
+  step = c("All NHANES records", "Adults (age >= 18)", "...with non-missing sleep",
+           "...and non-missing depression", "...and non-missing covariates (analytic sample)"),
+  n = c(n_all, n_adult, n_sleep, n_both, n_cc)
+) |> mutate(dropped = lag(n) - n) |> kable(caption = "Participant flow")
+```
 
 | step                                          |     n | dropped |
 |:----------------------------------------------|------:|--------:|
@@ -141,8 +152,6 @@ dat |>
 | physact   |         0 |         0.0 |
 
 Missing values among adults {.table .caption-top}
-
-:::
 
 Complete-case regression is unbiased if missingness depends on the
 covariates in the model but not on the outcome after conditioning on
